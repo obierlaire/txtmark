@@ -589,8 +589,27 @@ public class Processor
     {
         final Block block = new Block();
         final StringBuilder sb = new StringBuilder(80);
-        int c = this.reader.read();
+        
+        // Buffer optimization: read in chunks instead of character-by-character
+        final char[] buffer = new char[8192];
+        final int[] bufferState = new int[2]; // [pos, limit]
         LinkRef lastLinkRef = null;
+        
+        // Helper method to get next character from buffer or read more data
+        final class BufferedCharReader {
+            int nextChar() throws IOException {
+                if (bufferState[0] >= bufferState[1]) {
+                    bufferState[1] = Processor.this.reader.read(buffer);
+                    bufferState[0] = 0;
+                    if (bufferState[1] == -1) return -1;
+                }
+                return buffer[bufferState[0]++];
+            }
+        }
+        
+        final BufferedCharReader bufferedReader = new BufferedCharReader();
+        int c = bufferedReader.nextChar();
+        
         while (c != -1)
         {
             sb.setLength(0);
@@ -604,18 +623,18 @@ public class Processor
                     eol = true;
                     break;
                 case '\n':
-                    c = this.reader.read();
+                    c = bufferedReader.nextChar();
                     if (c == '\r')
                     {
-                        c = this.reader.read();
+                        c = bufferedReader.nextChar();
                     }
                     eol = true;
                     break;
                 case '\r':
-                    c = this.reader.read();
+                    c = bufferedReader.nextChar();
                     if (c == '\n')
                     {
-                        c = this.reader.read();
+                        c = bufferedReader.nextChar();
                     }
                     eol = true;
                     break;
@@ -627,7 +646,7 @@ public class Processor
                         sb.append(' ');
                         pos++;
                     }
-                    c = this.reader.read();
+                    c = bufferedReader.nextChar();
                     break;
                 }
                 default:
@@ -641,7 +660,7 @@ public class Processor
                         pos += 4;
                         sb.append("&lt;");
                     }
-                    c = this.reader.read();
+                    c = bufferedReader.nextChar();
                     break;
                 }
             }
