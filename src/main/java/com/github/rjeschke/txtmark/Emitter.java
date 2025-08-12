@@ -544,8 +544,43 @@ class Emitter
     {
         int pos = start, a, b;
         final StringBuilder temp = new StringBuilder();
-        while (pos < in.length())
+        final int length = in.length();
+        
+        while (pos < length)
         {
+            // Find the start of a potential markdown sequence by scanning for markdown chars
+            int batchStart = pos;
+            boolean foundMarkdown = false;
+            
+            // Batch process plain text until we hit a potential markdown character
+            while (pos < length && !foundMarkdown)
+            {
+                final char c = in.charAt(pos);
+                // Quick check for potential markdown characters before expensive getToken() call
+                if (c == '*' || c == '_' || c == '!' || c == '[' || c == ']' || c == '`' || 
+                    c == '\\' || c == '<' || c == '&' || c == '-' || c == '^' || c == '>')
+                {
+                    foundMarkdown = true;
+                }
+                else
+                {
+                    pos++;
+                }
+            }
+            
+            // Append any plain text we found before the markdown character
+            if (pos > batchStart)
+            {
+                out.append(in, batchStart, pos);
+            }
+            
+            // If we've reached the end, we're done
+            if (pos >= length)
+            {
+                break;
+            }
+            
+            // Handle the potential markdown character
             final MarkToken mt = this.getToken(in, pos);
             if (token != MarkToken.NONE
                     && (mt == token || token == MarkToken.EM_STAR && mt == MarkToken.STRONG_STAR || token == MarkToken.EM_UNDERSCORE
