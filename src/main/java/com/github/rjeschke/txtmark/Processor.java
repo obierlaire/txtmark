@@ -615,6 +615,11 @@ public class Processor
             sb.setLength(0);
             int pos = 0;
             boolean eol = false;
+            
+            // Batch character operations for efficiency
+            final char[] charBatch = new char[256];
+            int batchPos = 0;
+            
             while (!eol)
             {
                 switch (c)
@@ -623,6 +628,12 @@ public class Processor
                     eol = true;
                     break;
                 case '\n':
+                    // Flush any batched characters before processing special chars
+                    if (batchPos > 0) {
+                        sb.append(charBatch, 0, batchPos);
+                        pos += batchPos;
+                        batchPos = 0;
+                    }
                     c = bufferedReader.nextChar();
                     if (c == '\r')
                     {
@@ -631,6 +642,12 @@ public class Processor
                     eol = true;
                     break;
                 case '\r':
+                    // Flush any batched characters before processing special chars
+                    if (batchPos > 0) {
+                        sb.append(charBatch, 0, batchPos);
+                        pos += batchPos;
+                        batchPos = 0;
+                    }
                     c = bufferedReader.nextChar();
                     if (c == '\n')
                     {
@@ -640,6 +657,12 @@ public class Processor
                     break;
                 case '\t':
                 {
+                    // Flush any batched characters before processing special chars
+                    if (batchPos > 0) {
+                        sb.append(charBatch, 0, batchPos);
+                        pos += batchPos;
+                        batchPos = 0;
+                    }
                     final int np = pos + (4 - (pos & 3));
                     while (pos < np)
                     {
@@ -652,17 +675,34 @@ public class Processor
                 default:
                     if (c != '<' || !this.config.panicMode)
                     {
-                        pos++;
-                        sb.append((char)c);
+                        // Batch regular characters instead of appending one by one
+                        if (batchPos >= charBatch.length) {
+                            sb.append(charBatch, 0, batchPos);
+                            pos += batchPos;
+                            batchPos = 0;
+                        }
+                        charBatch[batchPos++] = (char)c;
                     }
                     else
                     {
+                        // Flush any batched characters before processing special chars
+                        if (batchPos > 0) {
+                            sb.append(charBatch, 0, batchPos);
+                            pos += batchPos;
+                            batchPos = 0;
+                        }
                         pos += 4;
                         sb.append("&lt;");
                     }
                     c = bufferedReader.nextChar();
                     break;
                 }
+            }
+            
+            // Flush any remaining batched characters at end of line
+            if (batchPos > 0) {
+                sb.append(charBatch, 0, batchPos);
+                pos += batchPos;
             }
 
             final Line line = new Line();
