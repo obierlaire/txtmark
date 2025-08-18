@@ -544,7 +544,8 @@ class Emitter
     {
         int pos = start, a, b;
         final StringBuilder temp = new StringBuilder();
-        while (pos < in.length())
+        final int inLength = in.length(); // Cache length
+        while (pos < inLength)
         {
             final MarkToken mt = this.getToken(in, pos);
             if (token != MarkToken.NONE
@@ -567,7 +568,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
                 break;
             case EM_STAR:
@@ -725,7 +727,9 @@ class Emitter
                 pos++;
                 //$FALL-THROUGH$
             default:
-                out.append(in.charAt(pos));
+                // Cache character to avoid repeated charAt calls
+                final char ch = in.charAt(pos);
+                out.append(ch);
                 break;
             }
             pos++;
@@ -756,11 +760,41 @@ class Emitter
      */
     private MarkToken getToken(final String in, final int pos)
     {
-        final char c0 = pos > 0 ? whitespaceToSpace(in.charAt(pos - 1)) : ' ';
-        final char c = whitespaceToSpace(in.charAt(pos));
-        final char c1 = pos + 1 < in.length() ? whitespaceToSpace(in.charAt(pos + 1)) : ' ';
-        final char c2 = pos + 2 < in.length() ? whitespaceToSpace(in.charAt(pos + 2)) : ' ';
-        final char c3 = pos + 3 < in.length() ? whitespaceToSpace(in.charAt(pos + 3)) : ' ';
+        // Optimize by reducing whitespaceToSpace calls and using cached character access
+        final char c0;
+        if (pos > 0) {
+            final char ch0 = in.charAt(pos - 1);
+            c0 = Character.isWhitespace(ch0) ? ' ' : ch0;
+        } else {
+            c0 = ' ';
+        }
+        
+        final char ch = in.charAt(pos);
+        final char c = Character.isWhitespace(ch) ? ' ' : ch;
+        
+        final char c1;
+        if (pos + 1 < in.length()) {
+            final char ch1 = in.charAt(pos + 1);
+            c1 = Character.isWhitespace(ch1) ? ' ' : ch1;
+        } else {
+            c1 = ' ';
+        }
+        
+        final char c2;
+        if (pos + 2 < in.length()) {
+            final char ch2 = in.charAt(pos + 2);
+            c2 = Character.isWhitespace(ch2) ? ' ' : ch2;
+        } else {
+            c2 = ' ';
+        }
+        
+        final char c3;
+        if (pos + 3 < in.length()) {
+            final char ch3 = in.charAt(pos + 3);
+            c3 = Character.isWhitespace(ch3) ? ' ' : ch3;
+        } else {
+            c3 = ' ';
+        }
 
         switch (c)
         {

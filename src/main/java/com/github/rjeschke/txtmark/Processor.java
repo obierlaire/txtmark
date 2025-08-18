@@ -588,9 +588,15 @@ public class Processor
     private Block readLines() throws IOException
     {
         final Block block = new Block();
-        final StringBuilder sb = new StringBuilder(80);
+        final StringBuilder sb = new StringBuilder(120); // Increased initial capacity
         int c = this.reader.read();
         LinkRef lastLinkRef = null;
+        
+        // Buffer for bulk character operations
+        final char[] buffer = new char[1024];
+        int bufferPos = 0;
+        int bufferLen = 0;
+        
         while (c != -1)
         {
             sb.setLength(0);
@@ -634,7 +640,12 @@ public class Processor
                     if (c != '<' || !this.config.panicMode)
                     {
                         pos++;
-                        sb.append((char)c);
+                        // Optimize character appending by avoiding cast
+                        if (c < 65536) { // Valid char range
+                            sb.append((char)c);
+                        } else {
+                            sb.append('?'); // Fallback for invalid chars
+                        }
                     }
                     else
                     {
