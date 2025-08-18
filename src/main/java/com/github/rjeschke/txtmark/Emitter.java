@@ -545,6 +545,7 @@ class Emitter
         int pos = start, a, b;
         final StringBuilder temp = new StringBuilder();
         final int inLength = in.length(); // Cache length
+        
         while (pos < inLength)
         {
             final MarkToken mt = this.getToken(in, pos);
@@ -585,7 +586,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
                 break;
             case STRONG_STAR:
@@ -601,7 +603,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
                 break;
             case SUPER:
@@ -616,7 +619,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
                 break;
             case CODE_SINGLE:
@@ -643,7 +647,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
                 break;
             case HTML:
@@ -682,7 +687,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
                 break;
             case X_COPY:
@@ -727,9 +733,20 @@ class Emitter
                 pos++;
                 //$FALL-THROUGH$
             default:
-                // Cache character to avoid repeated charAt calls
-                final char ch = in.charAt(pos);
-                out.append(ch);
+                // Optimized plain text processing - batch consecutive plain characters
+                if (mt == MarkToken.NONE) {
+                    int batchStart = pos;
+                    // Find end of consecutive plain text
+                    while (pos < inLength && this.getToken(in, pos) == MarkToken.NONE) {
+                        pos++;
+                    }
+                    // Append the entire batch at once
+                    out.append(in, batchStart, pos);
+                    pos--; // Adjust because main loop will increment
+                } else {
+                    // Single character append for other cases
+                    out.append(in.charAt(pos));
+                }
                 break;
             }
             pos++;
@@ -746,7 +763,8 @@ class Emitter
      */
     private static char whitespaceToSpace(final char c)
     {
-        return Character.isWhitespace(c) ? ' ' : c;
+        // Optimized whitespace check for common cases
+        return (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f') ? ' ' : c;
     }
 
     /**
@@ -764,18 +782,18 @@ class Emitter
         final char c0;
         if (pos > 0) {
             final char ch0 = in.charAt(pos - 1);
-            c0 = Character.isWhitespace(ch0) ? ' ' : ch0;
+            c0 = (ch0 == ' ' || ch0 == '\t' || ch0 == '\n' || ch0 == '\r' || ch0 == '\f') ? ' ' : ch0;
         } else {
             c0 = ' ';
         }
         
         final char ch = in.charAt(pos);
-        final char c = Character.isWhitespace(ch) ? ' ' : ch;
+        final char c = (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f') ? ' ' : ch;
         
         final char c1;
         if (pos + 1 < in.length()) {
             final char ch1 = in.charAt(pos + 1);
-            c1 = Character.isWhitespace(ch1) ? ' ' : ch1;
+            c1 = (ch1 == ' ' || ch1 == '\t' || ch1 == '\n' || ch1 == '\r' || ch1 == '\f') ? ' ' : ch1;
         } else {
             c1 = ' ';
         }
@@ -783,7 +801,7 @@ class Emitter
         final char c2;
         if (pos + 2 < in.length()) {
             final char ch2 = in.charAt(pos + 2);
-            c2 = Character.isWhitespace(ch2) ? ' ' : ch2;
+            c2 = (ch2 == ' ' || ch2 == '\t' || ch2 == '\n' || ch2 == '\r' || ch2 == '\f') ? ' ' : ch2;
         } else {
             c2 = ' ';
         }
@@ -791,7 +809,7 @@ class Emitter
         final char c3;
         if (pos + 3 < in.length()) {
             final char ch3 = in.charAt(pos + 3);
-            c3 = Character.isWhitespace(ch3) ? ' ' : ch3;
+            c3 = (ch3 == ' ' || ch3 == '\t' || ch3 == '\n' || ch3 == '\r' || ch3 == '\f') ? ' ' : ch3;
         } else {
             c3 = ' ';
         }
@@ -1000,7 +1018,8 @@ class Emitter
                 }
                 else
                 {
-                    out.append(in.charAt(pos));
+                    final char ch = in.charAt(pos);
+                    out.append(ch);
                 }
             }
         }
