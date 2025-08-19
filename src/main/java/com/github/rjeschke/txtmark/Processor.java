@@ -48,6 +48,12 @@ public class Processor
     final Configuration   config;
     /** Extension flag. */
     private boolean       useExtensions = false;
+    /** Character buffer for efficient reading. */
+    private final char[]  charBuffer = new char[8192];
+    /** Current position in the buffer. */
+    private int           bufferPos = 0;
+    /** Number of valid characters in the buffer. */
+    private int           bufferSize = 0;
 
     /**
      * Constructor.
@@ -61,6 +67,24 @@ public class Processor
         this.config = config;
         this.useExtensions = config.forceExtendedProfile;
         this.emitter = new Emitter(this.config);
+    }
+    
+    /**
+     * Efficiently reads the next character from the input stream using buffering.
+     *
+     * @return The next character, or -1 if end of stream.
+     * @throws IOException If an IO error occurs.
+     */
+    private int readChar() throws IOException
+    {
+        if (bufferPos >= bufferSize) {
+            bufferSize = reader.read(charBuffer);
+            bufferPos = 0;
+            if (bufferSize == -1) {
+                return -1;
+            }
+        }
+        return charBuffer[bufferPos++];
     }
 
     /**
@@ -589,7 +613,7 @@ public class Processor
     {
         final Block block = new Block();
         final StringBuilder sb = new StringBuilder(80);
-        int c = this.reader.read();
+        int c = this.readChar();
         LinkRef lastLinkRef = null;
         while (c != -1)
         {
@@ -604,18 +628,18 @@ public class Processor
                     eol = true;
                     break;
                 case '\n':
-                    c = this.reader.read();
+                    c = this.readChar();
                     if (c == '\r')
                     {
-                        c = this.reader.read();
+                        c = this.readChar();
                     }
                     eol = true;
                     break;
                 case '\r':
-                    c = this.reader.read();
+                    c = this.readChar();
                     if (c == '\n')
                     {
-                        c = this.reader.read();
+                        c = this.readChar();
                     }
                     eol = true;
                     break;
@@ -627,21 +651,32 @@ public class Processor
                         sb.append(' ');
                         pos++;
                     }
-                    c = this.reader.read();
+                    c = this.readChar();
                     break;
                 }
                 default:
                     if (c != '<' || !this.config.panicMode)
                     {
                         pos++;
+                        // Batch append regular characters for better performance
                         sb.append((char)c);
+                        
+                        // Look ahead to batch append consecutive regular characters
+                        int nextC = this.readChar();
+                        while (nextC != -1 && nextC != '\n' && nextC != '\r' && nextC != '\t' && 
+                               (nextC != '<' || !this.config.panicMode)) {
+                            pos++;
+                            sb.append((char)nextC);
+                            nextC = this.readChar();
+                        }
+                        c = nextC;
                     }
                     else
                     {
                         pos += 4;
                         sb.append("&lt;");
+                        c = this.readChar();
                     }
-                    c = this.reader.read();
                     break;
                 }
             }

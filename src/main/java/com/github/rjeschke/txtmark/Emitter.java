@@ -725,12 +725,55 @@ class Emitter
                 pos++;
                 //$FALL-THROUGH$
             default:
-                out.append(in.charAt(pos));
+                // Start batching from current position
+                int startPos = pos;
+                
+                // Look ahead and batch consecutive NONE tokens (regular characters)
+                while (pos < in.length()) {
+                    final MarkToken nextMt = this.getToken(in, pos);
+                    
+                    // Stop if we hit a special token or our terminating token
+                    if (nextMt != MarkToken.NONE) {
+                        break;
+                    }
+                    
+                    // Stop if we're looking for a specific token and found it
+                    if (token != MarkToken.NONE && (nextMt == token || 
+                        (token == MarkToken.EM_STAR && nextMt == MarkToken.STRONG_STAR) ||
+                        (token == MarkToken.EM_UNDERSCORE && nextMt == MarkToken.STRONG_UNDERSCORE))) {
+                        break;
+                    }
+                    
+                    pos++;
+                }
+                
+                // Append the batch of characters if we found any
+                if (pos > startPos) {
+                    out.append(in, startPos, pos);
+                    pos--; // Will be incremented at end of loop
+                } else {
+                    // Single character case - handle normally
+                    out.append(in.charAt(pos));
+                }
                 break;
             }
             pos++;
         }
         return -1;
+    }
+
+    /**
+     * Lookup table for fast whitespace detection for ASCII characters.
+     * Index represents the character code, value is true if it's whitespace.
+     */
+    private static final boolean[] ASCII_WHITESPACE_LOOKUP = new boolean[128];
+    static {
+        ASCII_WHITESPACE_LOOKUP[' '] = true;
+        ASCII_WHITESPACE_LOOKUP['\t'] = true;
+        ASCII_WHITESPACE_LOOKUP['\n'] = true;
+        ASCII_WHITESPACE_LOOKUP['\r'] = true;
+        ASCII_WHITESPACE_LOOKUP['\f'] = true;
+        ASCII_WHITESPACE_LOOKUP[0x0B] = true; // vertical tab
     }
 
     /**
@@ -742,6 +785,11 @@ class Emitter
      */
     private static char whitespaceToSpace(final char c)
     {
+        // Fast path for ASCII characters (covers 99% of cases in typical text)
+        if (c < 128) {
+            return ASCII_WHITESPACE_LOOKUP[c] ? ' ' : c;
+        }
+        // Fallback for non-ASCII characters
         return Character.isWhitespace(c) ? ' ' : c;
     }
 
