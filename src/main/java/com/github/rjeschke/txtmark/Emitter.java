@@ -734,7 +734,21 @@ class Emitter
     }
 
     /**
+     * Lookup table for fast whitespace detection of ASCII characters (0-127).
+     * true = whitespace, false = not whitespace
+     */
+    private static final boolean[] ASCII_WHITESPACE_LOOKUP = new boolean[128];
+    
+    static {
+        // Initialize lookup table for ASCII characters
+        for (int i = 0; i < ASCII_WHITESPACE_LOOKUP.length; i++) {
+            ASCII_WHITESPACE_LOOKUP[i] = Character.isWhitespace((char) i);
+        }
+    }
+    
+    /**
      * Turns every whitespace character into a space character.
+     * Optimized version with lookup table for ASCII characters.
      *
      * @param c
      *            Character to check
@@ -742,6 +756,11 @@ class Emitter
      */
     private static char whitespaceToSpace(final char c)
     {
+        // Fast path for ASCII characters using lookup table
+        if (c < 128) {
+            return ASCII_WHITESPACE_LOOKUP[c] ? ' ' : c;
+        }
+        // Fallback to Character.isWhitespace for non-ASCII characters
         return Character.isWhitespace(c) ? ' ' : c;
     }
 

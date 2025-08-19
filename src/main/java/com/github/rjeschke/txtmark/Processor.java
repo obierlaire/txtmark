@@ -48,6 +48,13 @@ public class Processor
     final Configuration   config;
     /** Extension flag. */
     private boolean       useExtensions = false;
+    
+    /** Character buffer for optimized I/O operations. */
+    private char[] charBuffer = new char[8192];
+    /** Current position in the character buffer. */
+    private int bufferPos = 0;
+    /** Number of characters available in the buffer. */
+    private int bufferLength = 0;
 
     /**
      * Constructor.
@@ -576,6 +583,25 @@ public class Processor
     }
 
     /**
+     * Optimized character reading method that uses internal buffering
+     * to reduce the number of I/O operations.
+     * 
+     * @return Next character from the input, or -1 if EOF
+     * @throws IOException If an IO error occurred
+     */
+    private int readChar() throws IOException
+    {
+        if (bufferPos >= bufferLength) {
+            bufferLength = reader.read(charBuffer, 0, charBuffer.length);
+            if (bufferLength == -1) {
+                return -1;
+            }
+            bufferPos = 0;
+        }
+        return charBuffer[bufferPos++];
+    }
+
+    /**
      * Reads all lines from our reader.
      * <p>
      * Takes care of markdown link references.
@@ -588,8 +614,8 @@ public class Processor
     private Block readLines() throws IOException
     {
         final Block block = new Block();
-        final StringBuilder sb = new StringBuilder(80);
-        int c = this.reader.read();
+        final StringBuilder sb = new StringBuilder(256);
+        int c = this.readChar();
         LinkRef lastLinkRef = null;
         while (c != -1)
         {
@@ -604,18 +630,18 @@ public class Processor
                     eol = true;
                     break;
                 case '\n':
-                    c = this.reader.read();
+                    c = this.readChar();
                     if (c == '\r')
                     {
-                        c = this.reader.read();
+                        c = this.readChar();
                     }
                     eol = true;
                     break;
                 case '\r':
-                    c = this.reader.read();
+                    c = this.readChar();
                     if (c == '\n')
                     {
-                        c = this.reader.read();
+                        c = this.readChar();
                     }
                     eol = true;
                     break;
@@ -627,7 +653,7 @@ public class Processor
                         sb.append(' ');
                         pos++;
                     }
-                    c = this.reader.read();
+                    c = this.readChar();
                     break;
                 }
                 default:
@@ -641,7 +667,7 @@ public class Processor
                         pos += 4;
                         sb.append("&lt;");
                     }
-                    c = this.reader.read();
+                    c = this.readChar();
                     break;
                 }
             }
