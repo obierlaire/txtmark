@@ -50,6 +50,14 @@ class Line
     }
 
     /**
+     * @return <code>true</code> if this line is empty.
+     */
+    public boolean isEmptyLine()
+    {
+        return this.isEmpty;
+    }
+
+    /**
      * Calculates leading and trailing spaces. Also sets empty if needed.
      */
     public void init()
