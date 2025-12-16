@@ -72,41 +72,81 @@ class Block
         {
             return;
         }
-        int level = 0;
+        
         final Line line = this.lines;
         if (line.isEmpty)
         {
             return;
         }
-        int start = line.leading;
-        while (start < line.value.length() && line.value.charAt(start) == '#')
-        {
-            level++;
-            start++;
-        }
-        while (start < line.value.length() && line.value.charAt(start) == ' ')
-        {
-            start++;
-        }
+        
+        int level = countHashMarkers(line);
+        int start = skipHashMarkersAndSpaces(line, level);
+        
         if (start >= line.value.length())
         {
             line.setEmpty();
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
-            {
-                end--;
-            }
-            while (line.value.charAt(end) == ' ')
-            {
-                end--;
-            }
-            line.value = line.value.substring(start, end + 1);
-            line.leading = line.trailing = 0;
+            processHeadlineContent(line, start);
         }
+        
         this.hlDepth = Math.min(level, 6);
+    }
+    
+    /**
+     * Counts the number of '#' characters at the beginning of the line.
+     */
+    private int countHashMarkers(final Line line)
+    {
+        int level = 0;
+        int pos = line.leading;
+        while (pos < line.value.length() && line.value.charAt(pos) == '#')
+        {
+            level++;
+            pos++;
+        }
+        return level;
+    }
+    
+    /**
+     * Skips past hash markers and any following spaces.
+     */
+    private int skipHashMarkersAndSpaces(final Line line, int hashCount)
+    {
+        int start = line.leading + hashCount;
+        while (start < line.value.length() && line.value.charAt(start) == ' ')
+        {
+            start++;
+        }
+        return start;
+    }
+    
+    /**
+     * Processes the content of the headline, removing trailing hash markers and spaces.
+     */
+    private void processHeadlineContent(final Line line, int start)
+    {
+        int end = findContentEnd(line);
+        line.value = line.value.substring(start, end + 1);
+        line.leading = line.trailing = 0;
+    }
+    
+    /**
+     * Finds the end position of the actual headline content, excluding trailing markers.
+     */
+    private int findContentEnd(final Line line)
+    {
+        int end = line.value.length() - line.trailing - 1;
+        while (end >= 0 && line.value.charAt(end) == '#')
+        {
+            end--;
+        }
+        while (end >= 0 && line.value.charAt(end) == ' ')
+        {
+            end--;
+        }
+        return end;
     }
 
     /**
