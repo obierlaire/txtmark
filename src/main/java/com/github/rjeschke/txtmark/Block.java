@@ -72,41 +72,80 @@ class Block
         {
             return;
         }
-        int level = 0;
         final Line line = this.lines;
         if (line.isEmpty)
         {
             return;
         }
-        int start = line.leading;
-        while (start < line.value.length() && line.value.charAt(start) == '#')
-        {
-            level++;
-            start++;
-        }
-        while (start < line.value.length() && line.value.charAt(start) == ' ')
-        {
-            start++;
-        }
+        
+        int level = countHashMarks(line);
+        int start = skipHashAndSpaces(line, level);
+        
         if (start >= line.value.length())
         {
             line.setEmpty();
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
-            {
-                end--;
-            }
-            while (line.value.charAt(end) == ' ')
-            {
-                end--;
-            }
-            line.value = line.value.substring(start, end + 1);
-            line.leading = line.trailing = 0;
+            trimTrailingHashAndSpaces(line, start);
         }
         this.hlDepth = Math.min(level, 6);
+    }
+
+    /**
+     * Counts the number of leading hash marks in the line.
+     * 
+     * @param line The line to examine
+     * @return The number of leading hash marks
+     */
+    private int countHashMarks(final Line line)
+    {
+        int level = 0;
+        int pos = line.leading;
+        while (pos < line.value.length() && line.value.charAt(pos) == '#')
+        {
+            level++;
+            pos++;
+        }
+        return level;
+    }
+
+    /**
+     * Skips hash marks and spaces at the beginning of the line.
+     * 
+     * @param line The line to process
+     * @param hashCount The number of hash marks already counted
+     * @return The position after skipping hash marks and spaces
+     */
+    private int skipHashAndSpaces(final Line line, int hashCount)
+    {
+        int start = line.leading + hashCount;
+        while (start < line.value.length() && line.value.charAt(start) == ' ')
+        {
+            start++;
+        }
+        return start;
+    }
+
+    /**
+     * Trims trailing hash marks and spaces from the line content.
+     * 
+     * @param line The line to process
+     * @param start The starting position of the content
+     */
+    private void trimTrailingHashAndSpaces(final Line line, int start)
+    {
+        int end = line.value.length() - line.trailing - 1;
+        while (line.value.charAt(end) == '#')
+        {
+            end--;
+        }
+        while (line.value.charAt(end) == ' ')
+        {
+            end--;
+        }
+        line.value = line.value.substring(start, end + 1);
+        line.leading = line.trailing = 0;
     }
 
     /**
