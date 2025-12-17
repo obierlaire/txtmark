@@ -74,7 +74,7 @@ class Block
         }
         int level = 0;
         final Line line = this.lines;
-        if (line.isEmpty)
+        if (line.isLineEmpty())
         {
             return;
         }
