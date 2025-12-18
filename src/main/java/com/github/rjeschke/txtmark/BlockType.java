@@ -43,5 +43,14 @@ enum BlockType
     /** An unordered list. */
     UNORDERED_LIST,
     /** A XML block. */
-    XML
+    XML;
+
+    /**
+     * Returns the default block type (NONE).
+     * @return The NONE block type
+     */
+    public static BlockType getDefault()
+    {
+        return NONE;
+    }
 }

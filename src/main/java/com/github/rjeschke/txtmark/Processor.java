@@ -843,13 +843,13 @@ public class Processor
                 final BlockType bt;
                 if (line != null && !line.isEmpty)
                 {
-                    bt = (listMode && !wasEmpty) ? BlockType.NONE : BlockType.PARAGRAPH;
+                    bt = (listMode && !wasEmpty) ? BlockType.getDefault() : BlockType.PARAGRAPH;
                     root.split(line.previous).type = bt;
                     root.removeLeadingEmptyLines();
                 }
                 else
                 {
-                    bt = (listMode && (line == null || !line.isEmpty) && !wasEmpty) ? BlockType.NONE
+                    bt = (listMode && (line == null || !line.isEmpty) && !wasEmpty) ? BlockType.getDefault()
                             : BlockType.PARAGRAPH;
                     root.split(line == null ? root.lineTail : line).type = bt;
                     root.removeLeadingEmptyLines();
