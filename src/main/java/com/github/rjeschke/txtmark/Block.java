@@ -15,6 +15,8 @@
  */
 package com.github.rjeschke.txtmark;
 
+import static com.github.rjeschke.txtmark.BlockType.NONE;
+
 /**
  * This class represents a block of lines.
  *
@@ -23,7 +25,7 @@ package com.github.rjeschke.txtmark;
 class Block
 {
     /** This block's type. */
-    public BlockType type    = BlockType.NONE;
+    public BlockType type    = NONE;
     /** Head and tail of linked lines. */
     public Line      lines   = null, lineTail = null;
     /** Head and tail of child blocks. */
