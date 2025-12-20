@@ -25,9 +25,11 @@ class Block
     /** This block's type. */
     public BlockType type    = BlockType.NONE;
     /** Head and tail of linked lines. */
-    public Line      lines   = null, lineTail = null;
+    public Line      lines   = null;
+    public Line      lineTail = null;
     /** Head and tail of child blocks. */
-    public Block     blocks  = null, blockTail = null;
+    public Block     blocks  = null;
+    public Block     blockTail = null;
     /** Next block. */
     public Block     next    = null;
     /** Depth of headline BlockType. */
@@ -104,7 +106,8 @@ class Block
                 end--;
             }
             line.value = line.value.substring(start, end + 1);
-            line.leading = line.trailing = 0;
+            line.leading = 0;
+            line.trailing = 0;
         }
         this.hlDepth = Math.min(level, 6);
     }
@@ -224,7 +227,8 @@ class Block
 
         if (this.blocks == null)
         {
-            this.blocks = this.blockTail = block;
+            this.blocks = block;
+            this.blockTail = block;
         }
         else
         {
@@ -259,7 +263,8 @@ class Block
         {
             line.next.previous = line.previous;
         }
-        line.previous = line.next = null;
+        line.previous = null;
+        line.next = null;
     }
 
     /**
@@ -272,7 +277,8 @@ class Block
     {
         if (this.lineTail == null)
         {
-            this.lines = this.lineTail = line;
+            this.lines = line;
+            this.lineTail = line;
         }
         else
         {
@@ -294,7 +300,8 @@ class Block
         {
             return;
         }
-        Block outer = this.blocks, inner;
+        Block outer = this.blocks;
+        Block inner;
         boolean hasParagraph = false;
         while (outer != null && !hasParagraph)
         {
