@@ -206,6 +206,24 @@ class Line
     }
 
     /**
+     * Gets the value of this line.
+     * @return the line's value
+     */
+    public String getValue()
+    {
+        return this.value;
+    }
+
+    /**
+     * Gets the trailing spaces count.
+     * @return the trailing spaces count
+     */
+    public int getTrailing()
+    {
+        return this.trailing;
+    }
+
+    /**
      * Counts the amount of 'ch' in this line.
      *
      * @param ch
