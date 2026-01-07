@@ -25,9 +25,11 @@ class Block
     /** This block's type. */
     public BlockType type    = BlockType.NONE;
     /** Head and tail of linked lines. */
-    public Line      lines   = null, lineTail = null;
+    public Line      lines     = null;
+    public Line      lineTail  = null;
     /** Head and tail of child blocks. */
-    public Block     blocks  = null, blockTail = null;
+    public Block     blocks    = null;
+    public Block     blockTail = null;
     /** Next block. */
     public Block     next    = null;
     /** Depth of headline BlockType. */
@@ -294,7 +296,8 @@ class Block
         {
             return;
         }
-        Block outer = this.blocks, inner;
+        Block outer = this.blocks;
+        Block inner;
         boolean hasParagraph = false;
         while (outer != null && !hasParagraph)
         {
