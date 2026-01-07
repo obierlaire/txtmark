@@ -72,13 +72,13 @@ class Block
         {
             return;
         }
-        int level = 0;
         final Line line = this.lines;
-        if (line.isEmpty)
+        if (line.isLineEmpty())
         {
             return;
         }
         int start = line.leading;
+        int level = 0;
         while (start < line.value.length() && line.value.charAt(start) == '#')
         {
             level++;

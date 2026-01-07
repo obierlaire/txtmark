@@ -188,6 +188,16 @@ class Line
     }
 
     /**
+     * Checks if this line is empty.
+     *
+     * @return true if this line is empty, false otherwise
+     */
+    public boolean isLineEmpty()
+    {
+        return this.isEmpty;
+    }
+
+    /**
      * Marks this line empty. Also sets previous/next line's empty attributes.
      */
     public void setEmpty()
