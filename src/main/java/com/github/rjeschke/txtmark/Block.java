@@ -104,7 +104,7 @@ class Block
                 end--;
             }
             line.value = line.value.substring(start, end + 1);
-            line.leading = line.trailing = 0;
+            line.resetLeadingAndTrailing();
         }
         this.hlDepth = Math.min(level, 6);
     }
@@ -137,7 +137,7 @@ class Block
                 }
                 line.initLeading();
             }
-            line = line.next;
+            line = line.getNext();
         }
     }
 

@@ -206,6 +206,27 @@ class Line
     }
 
     /**
+     * Resets the leading and trailing space counts to zero.
+     * This method provides encapsulated access to the leading and trailing fields.
+     */
+    public void resetLeadingAndTrailing()
+    {
+        this.leading = 0;
+        this.trailing = 0;
+    }
+
+    /**
+     * Gets the next line in the sequence.
+     * This method provides encapsulated access to the next field.
+     * 
+     * @return The next line or null if there is no next line.
+     */
+    public Line getNext()
+    {
+        return this.next;
+    }
+
+    /**
      * Counts the amount of 'ch' in this line.
      *
      * @param ch
