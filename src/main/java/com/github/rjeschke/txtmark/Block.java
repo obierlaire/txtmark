@@ -23,7 +23,7 @@ package com.github.rjeschke.txtmark;
 class Block
 {
     /** This block's type. */
-    public BlockType type    = BlockType.NONE;
+    public BlockType type    = BlockType.getDefault();
     /** Head and tail of linked lines. */
     public Line      lines   = null, lineTail = null;
     /** Head and tail of child blocks. */
