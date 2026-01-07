@@ -597,4 +597,16 @@ class Line
         }
         return false;
     }
+
+    /**
+     * Gets the character at the specified position in this line's value.
+     *
+     * @param index
+     *            The position to get the character from
+     * @return The character at the specified position
+     */
+    public char getCharAt(final int index)
+    {
+        return this.value.charAt(index);
+    }
 }

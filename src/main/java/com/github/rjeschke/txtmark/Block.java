@@ -56,11 +56,7 @@ class Block
      */
     public void removeSurroundingEmptyLines()
     {
-        if (this.lines != null)
-        {
-            this.removeTrailingEmptyLines();
-            this.removeLeadingEmptyLines();
-        }
+        BlockLineProcessor.removeSurroundingEmptyLines(this);
     }
 
     /**
@@ -99,7 +95,7 @@ class Block
             {
                 end--;
             }
-            while (line.value.charAt(end) == ' ')
+            while (line.getCharAt(end) == ' ')
             {
                 end--;
             }
@@ -173,15 +169,7 @@ class Block
      */
     public boolean removeLeadingEmptyLines()
     {
-        boolean wasEmpty = false;
-        Line line = this.lines;
-        while (line != null && line.isEmpty)
-        {
-            this.removeLine(line);
-            line = this.lines;
-            wasEmpty = true;
-        }
-        return wasEmpty;
+        return BlockLineProcessor.removeLeadingEmptyLines(this);
     }
 
     /**
@@ -189,12 +177,7 @@ class Block
      */
     public void removeTrailingEmptyLines()
     {
-        Line line = this.lineTail;
-        while (line != null && line.isEmpty)
-        {
-            this.removeLine(line);
-            line = this.lineTail;
-        }
+        BlockLineProcessor.removeTrailingEmptyLines(this);
     }
 
     /**
@@ -243,23 +226,7 @@ class Block
      */
     public void removeLine(final Line line)
     {
-        if (line.previous == null)
-        {
-            this.lines = line.next;
-        }
-        else
-        {
-            line.previous.next = line.next;
-        }
-        if (line.next == null)
-        {
-            this.lineTail = line.previous;
-        }
-        else
-        {
-            line.next.previous = line.previous;
-        }
-        line.previous = line.next = null;
+        BlockLineProcessor.removeLine(this, line);
     }
 
     /**
@@ -270,18 +237,7 @@ class Block
      */
     public void appendLine(final Line line)
     {
-        if (this.lineTail == null)
-        {
-            this.lines = this.lineTail = line;
-        }
-        else
-        {
-            this.lineTail.nextEmpty = line.isEmpty;
-            line.prevEmpty = this.lineTail.isEmpty;
-            line.previous = this.lineTail;
-            this.lineTail.next = line;
-            this.lineTail = line;
-        }
+        BlockLineProcessor.appendLine(this, line);
     }
 
     /**
