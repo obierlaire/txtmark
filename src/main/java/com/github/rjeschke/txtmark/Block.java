@@ -79,31 +79,31 @@ class Block
             return;
         }
         int start = line.leading;
-        while (start < line.value.length() && line.value.charAt(start) == '#')
+        while (start < line.getValue().length() && line.getValue().charAt(start) == '#')
         {
             level++;
             start++;
         }
-        while (start < line.value.length() && line.value.charAt(start) == ' ')
+        while (start < line.getValue().length() && line.getValue().charAt(start) == ' ')
         {
             start++;
         }
-        if (start >= line.value.length())
+        if (start >= line.getValue().length())
         {
             line.setEmpty();
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
+            int end = line.getValue().length() - line.trailing - 1;
+            while (line.getValue().charAt(end) == '#')
             {
                 end--;
             }
-            while (line.value.charAt(end) == ' ')
+            while (line.getValue().charAt(end) == ' ')
             {
                 end--;
             }
-            line.value = line.value.substring(start, end + 1);
+            line.value = line.getValue().substring(start, end + 1);
             line.leading = line.trailing = 0;
         }
         this.hlDepth = Math.min(level, 6);

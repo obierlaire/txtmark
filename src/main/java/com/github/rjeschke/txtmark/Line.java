@@ -188,6 +188,16 @@ class Line
     }
 
     /**
+     * Gets the value of this line.
+     * 
+     * @return The line's value string.
+     */
+    public String getValue()
+    {
+        return this.value;
+    }
+
+    /**
      * Marks this line empty. Also sets previous/next line's empty attributes.
      */
     public void setEmpty()
