@@ -23,7 +23,7 @@ package com.github.rjeschke.txtmark;
 class Block
 {
     /** This block's type. */
-    public BlockType type    = BlockType.NONE;
+    public BlockType type    = getDefaultBlockType();
     /** Head and tail of linked lines. */
     public Line      lines   = null, lineTail = null;
     /** Head and tail of child blocks. */
@@ -41,6 +41,16 @@ class Block
     public Block()
     {
         //
+    }
+
+    /**
+     * Gets the default block type.
+     * This method encapsulates access to BlockType.NONE, addressing Law of Demeter.
+     * @return the default BlockType (NONE)
+     */
+    private static BlockType getDefaultBlockType()
+    {
+        return BlockType.NONE;
     }
 
     /**
