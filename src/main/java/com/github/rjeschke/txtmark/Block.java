@@ -33,7 +33,7 @@ class Block
     /** Depth of headline BlockType. */
     public int       hlDepth = 0;
     /** ID for headlines and list items */
-    public String    id      = null;
+    public String    headlineId      = null;
     /** Block meta information */
     public String    meta    = "";
 
@@ -68,45 +68,81 @@ class Block
      */
     public void transfromHeadline()
     {
-        if (this.hlDepth > 0)
+        if (this.hlDepth > 0 || this.lines == null || this.lines.isEmpty)
         {
-            return;
+            this.hlDepth = this.hlDepth > 0 ? this.hlDepth : 0;
         }
+        else
+        {
+            final Line line = this.lines;
+            int level = this.countHashLevel(line);
+            int start = this.findContentStart(line, level);
+            
+            this.processLineContent(line, start);
+            this.hlDepth = Math.min(level, 6);
+        }
+    }
+    
+    /**
+     * Counts the number of leading hash characters.
+     */
+    private int countHashLevel(final Line line)
+    {
         int level = 0;
-        final Line line = this.lines;
-        if (line.isEmpty)
-        {
-            return;
-        }
-        int start = line.leading;
-        while (start < line.value.length() && line.value.charAt(start) == '#')
+        int index = line.leading;
+        while (index < line.value.length() && line.value.charAt(index) == '#')
         {
             level++;
-            start++;
+            index++;
         }
+        return level;
+    }
+    
+    /**
+     * Finds the start position of actual content after hashes and spaces.
+     */
+    private int findContentStart(final Line line, int hashCount)
+    {
+        int start = line.leading + hashCount;
         while (start < line.value.length() && line.value.charAt(start) == ' ')
         {
             start++;
         }
+        return start;
+    }
+    
+    /**
+     * Processes the line content by either setting it empty or extracting the headline text.
+     */
+    private void processLineContent(final Line line, int start)
+    {
         if (start >= line.value.length())
         {
             line.setEmpty();
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
-            {
-                end--;
-            }
-            while (line.value.charAt(end) == ' ')
-            {
-                end--;
-            }
+            int end = this.findContentEnd(line);
             line.value = line.value.substring(start, end + 1);
             line.leading = line.trailing = 0;
         }
-        this.hlDepth = Math.min(level, 6);
+    }
+    
+    /**
+     * Finds the end position of headline content, removing trailing hashes and spaces.
+     */
+    private int findContentEnd(final Line line)
+    {
+        int end = line.value.length() - line.trailing - 1;
+        while (end >= 0 && line.value.charAt(end) == '#')
+        {
+            end--;
+        }
+        while (end >= 0 && line.value.charAt(end) == ' ')
+        {
+            end--;
+        }
+        return end;
     }
 
     /**
