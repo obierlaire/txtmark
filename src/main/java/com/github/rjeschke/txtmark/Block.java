@@ -32,8 +32,8 @@ class Block
     public Block     next    = null;
     /** Depth of headline BlockType. */
     public int       hlDepth = 0;
-    /** ID for headlines and list items */
-    public String    id      = null;
+    /** Identifier for headlines and list items */
+    public String    identifier = null;
     /** Block meta information */
     public String    meta    = "";
 
@@ -68,45 +68,71 @@ class Block
      */
     public void transfromHeadline()
     {
-        if (this.hlDepth > 0)
+        if (this.hlDepth > 0 || this.lines.isEmpty)
         {
             return;
         }
-        int level = 0;
+
         final Line line = this.lines;
-        if (line.isEmpty)
-        {
-            return;
-        }
-        int start = line.leading;
-        while (start < line.value.length() && line.value.charAt(start) == '#')
-        {
-            level++;
-            start++;
-        }
-        while (start < line.value.length() && line.value.charAt(start) == ' ')
-        {
-            start++;
-        }
+        int level = countHeadingLevel(line);
+        int start = skipLeadingHashesAndSpaces(line, level);
+        
         if (start >= line.value.length())
         {
             line.setEmpty();
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
-            {
-                end--;
-            }
-            while (line.value.charAt(end) == ' ')
-            {
-                end--;
-            }
+            int end = findContentEnd(line);
             line.value = line.value.substring(start, end + 1);
             line.leading = line.trailing = 0;
         }
         this.hlDepth = Math.min(level, 6);
+    }
+
+    /**
+     * Counts the number of '#' characters at the beginning of a line.
+     */
+    private int countHeadingLevel(final Line line)
+    {
+        int level = 0;
+        int start = line.leading;
+        while (start < line.value.length() && line.value.charAt(start) == '#')
+        {
+            level++;
+            start++;
+        }
+        return level;
+    }
+
+    /**
+     * Skips leading '#' characters and spaces, returning the position where content starts.
+     */
+    private int skipLeadingHashesAndSpaces(final Line line, int hashCount)
+    {
+        int start = line.leading + hashCount;
+        while (start < line.value.length() && line.value.charAt(start) == ' ')
+        {
+            start++;
+        }
+        return start;
+    }
+
+    /**
+     * Finds the end position of content, skipping trailing '#' and space characters.
+     */
+    private int findContentEnd(final Line line)
+    {
+        int end = line.value.length() - line.trailing - 1;
+        while (end >= 0 && line.value.charAt(end) == '#')
+        {
+            end--;
+        }
+        while (end >= 0 && line.value.charAt(end) == ' ')
+        {
+            end--;
+        }
+        return end;
     }
 
     /**

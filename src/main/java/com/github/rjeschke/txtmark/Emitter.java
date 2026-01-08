@@ -74,10 +74,10 @@ class Emitter
             break;
         case HEADLINE:
             this.config.decorator.openHeadline(out, root.hlDepth);
-            if (this.useExtensions && root.id != null)
+            if (this.useExtensions && root.identifier != null)
             {
                 out.append(" id=\"");
-                Utils.appendCode(out, root.id, 0, root.id.length());
+                Utils.appendCode(out, root.identifier, 0, root.identifier.length());
                 out.append('"');
             }
             out.append('>');
@@ -103,10 +103,10 @@ class Emitter
             break;
         case LIST_ITEM:
             this.config.decorator.openListItem(out);
-            if (this.useExtensions && root.id != null)
+            if (this.useExtensions && root.identifier != null)
             {
                 out.append(" id=\"");
-                Utils.appendCode(out, root.id, 0, root.id.length());
+                Utils.appendCode(out, root.identifier, 0, root.identifier.length());
                 out.append('"');
             }
             out.append('>');
