@@ -36,6 +36,9 @@ public class Benchmark
 
     // scratch area
     private static int REF_COUNTER = 0;
+    
+    // Reusable Random instance to avoid creating new instances repeatedly
+    private static final Random RANDOM = new Random();
 
     private static String createWord(final Random rnd, final int minLength, final int maxLength)
     {
@@ -65,10 +68,9 @@ public class Benchmark
             final WLDecorator lineDecorator,
             final ParagraphDecorator paragraphDecorator)
     {
-        final Random rnd = new Random();
         if (SEED >= 0)
         {
-            rnd.setSeed(SEED);
+            RANDOM.setSeed(SEED);
         }
 
         final StringBuilder sb = new StringBuilder();
@@ -87,7 +89,7 @@ public class Benchmark
                 initParagraph = false;
             }
 
-            final String word = createWord(rnd, MIN_WORD_LENGTH, MAX_WORD_LENGTH);
+            final String word = createWord(RANDOM, MIN_WORD_LENGTH, MAX_WORD_LENGTH);
             final String decorated = wordDecorator != null ? wordDecorator.decorate(word) : word;
 
             lineLength += word.length();
