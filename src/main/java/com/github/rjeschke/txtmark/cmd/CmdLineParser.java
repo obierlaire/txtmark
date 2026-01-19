@@ -117,63 +117,115 @@ final class CmdLineParser
     {
         for (final Object obj : objs)
         {
-            final Class<?> cl = obj.getClass();
-            final Field[] fields = cl.getDeclaredFields();
+            processObjectFields(obj, allArgs, shortArgs, longArgs);
+        }
+    }
 
-            for (final Field f : fields)
+    private static void processObjectFields(final Object obj, final List<Arg> allArgs, final HashMap<String, Arg> shortArgs,
+            final HashMap<String, Arg> longArgs)
+            throws IOException
+    {
+        final Class<?> cl = obj.getClass();
+        final Field[] fields = cl.getDeclaredFields();
+
+        for (final Field f : fields)
+        {
+            if (f.isAnnotationPresent(CmdArgument.class))
             {
-                if (f.isAnnotationPresent(CmdArgument.class))
-                {
-                    final Arg arg = new Arg(f.getAnnotation(CmdArgument.class), obj, f);
-
-                    if (arg.type == Type.UNSUPPORTED)
-                    {
-                        throw new IOException("Unsupported parameter type: " + f.getType().getCanonicalName()
-                                + " for: " + arg);
-                    }
-
-                    if (arg.listType == Type.UNSUPPORTED || arg.listType == Type.LIST)
-                    {
-                        throw new IOException("Unsupported list type: " + f.getType().getCanonicalName() + " for: "
-                                + arg);
-                    }
-
-                    if (Strings.isEmpty(arg.s) && Strings.isEmpty(arg.l))
-                    {
-                        throw new IOException("Missing parameter name");
-                    }
-
-                    if (!Strings.isEmpty(arg.s))
-                    {
-                        if (shortArgs.containsKey(arg.s))
-                        {
-                            throw new IOException("Duplicate short argument: -" + arg.s);
-                        }
-                        shortArgs.put(arg.s, arg);
-                    }
-
-                    if (!Strings.isEmpty(arg.l))
-                    {
-                        if (longArgs.containsKey(arg.l))
-                        {
-                            throw new IOException("Duplicate long argument: --" + arg.l);
-                        }
-                        longArgs.put(arg.l, arg);
-                    }
-
-                    if (arg.isCatchAll() && arg.type != Type.LIST)
-                    {
-                        throw new IOException("Parameter '" + arg + "' requires a List field.");
-                    }
-
-                    if (arg.isSwitch && arg.type != Type.BOOL)
-                    {
-                        throw new IOException("Parameter '" + arg + "' requires a Boolean/boolean field.");
-                    }
-
-                    allArgs.add(arg);
-                }
+                processAnnotatedField(f, obj, allArgs, shortArgs, longArgs);
             }
+        }
+    }
+
+    private static void processAnnotatedField(final Field f, final Object obj, final List<Arg> allArgs,
+            final HashMap<String, Arg> shortArgs, final HashMap<String, Arg> longArgs)
+            throws IOException
+    {
+        final Arg arg = new Arg(f.getAnnotation(CmdArgument.class), obj, f);
+
+        validateArgument(arg, f);
+        registerArgument(arg, shortArgs, longArgs);
+        allArgs.add(arg);
+    }
+
+    private static void validateArgument(final Arg arg, final Field f) throws IOException
+    {
+        validateArgumentType(arg, f);
+        validateListType(arg, f);
+        validateParameterName(arg);
+        validateSpecialFields(arg);
+    }
+
+    private static void validateArgumentType(final Arg arg, final Field f) throws IOException
+    {
+        if (arg.type == Type.UNSUPPORTED)
+        {
+            throw new IOException("Unsupported parameter type: " + f.getType().getCanonicalName()
+                    + " for: " + arg);
+        }
+    }
+
+    private static void validateListType(final Arg arg, final Field f) throws IOException
+    {
+        if (arg.listType == Type.UNSUPPORTED || arg.listType == Type.LIST)
+        {
+            throw new IOException("Unsupported list type: " + f.getType().getCanonicalName() + " for: "
+                    + arg);
+        }
+    }
+
+    private static void validateParameterName(final Arg arg) throws IOException
+    {
+        if (Strings.isEmpty(arg.s) && Strings.isEmpty(arg.l))
+        {
+            throw new IOException("Missing parameter name");
+        }
+    }
+
+    private static void validateSpecialFields(final Arg arg) throws IOException
+    {
+        if (arg.isCatchAll() && arg.type != Type.LIST)
+        {
+            throw new IOException("Parameter '" + arg + "' requires a List field.");
+        }
+
+        if (arg.isSwitch && arg.type != Type.BOOL)
+        {
+            throw new IOException("Parameter '" + arg + "' requires a Boolean/boolean field.");
+        }
+    }
+
+    private static void registerArgument(final Arg arg, final HashMap<String, Arg> shortArgs,
+            final HashMap<String, Arg> longArgs)
+            throws IOException
+    {
+        registerShortArgument(arg, shortArgs);
+        registerLongArgument(arg, longArgs);
+    }
+
+    private static void registerShortArgument(final Arg arg, final HashMap<String, Arg> shortArgs)
+            throws IOException
+    {
+        if (!Strings.isEmpty(arg.s))
+        {
+            if (shortArgs.containsKey(arg.s))
+            {
+                throw new IOException("Duplicate short argument: -" + arg.s);
+            }
+            shortArgs.put(arg.s, arg);
+        }
+    }
+
+    private static void registerLongArgument(final Arg arg, final HashMap<String, Arg> longArgs)
+            throws IOException
+    {
+        if (!Strings.isEmpty(arg.l))
+        {
+            if (longArgs.containsKey(arg.l))
+            {
+                throw new IOException("Duplicate long argument: --" + arg.l);
+            }
+            longArgs.put(arg.l, arg);
         }
     }
 
