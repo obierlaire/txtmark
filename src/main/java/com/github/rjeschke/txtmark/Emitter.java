@@ -765,131 +765,246 @@ class Emitter
         switch (c)
         {
         case '*':
-            if (c1 == '*')
-            {
-                return c0 != ' ' || c2 != ' ' ? MarkToken.STRONG_STAR : MarkToken.EM_STAR;
-            }
-            return c0 != ' ' || c1 != ' ' ? MarkToken.EM_STAR : MarkToken.NONE;
+            return getStarToken(c0, c1, c2);
         case '_':
-            if (c1 == '_')
-            {
-                return c0 != ' ' || c2 != ' ' ? MarkToken.STRONG_UNDERSCORE : MarkToken.EM_UNDERSCORE;
-            }
-            if (this.useExtensions)
-            {
-                return Character.isLetterOrDigit(c0) && c0 != '_' && Character.isLetterOrDigit(c1) ? MarkToken.NONE
-                        : MarkToken.EM_UNDERSCORE;
-            }
-            return c0 != ' ' || c1 != ' ' ? MarkToken.EM_UNDERSCORE : MarkToken.NONE;
+            return getUnderscoreToken(c0, c1, c2);
         case '!':
-            if (c1 == '[')
-            {
-                return MarkToken.IMAGE;
-            }
-            return MarkToken.NONE;
+            return getExclamationToken(c1);
         case '[':
-            if (this.useExtensions && c1 == '[')
-            {
-                return MarkToken.X_LINK_OPEN;
-            }
-            return MarkToken.LINK;
+            return getOpenBracketToken(c1);
         case ']':
-            if (this.useExtensions && c1 == ']')
-            {
-                return MarkToken.X_LINK_CLOSE;
-            }
-            return MarkToken.NONE;
+            return getCloseBracketToken(c1);
         case '`':
-            return c1 == '`' ? MarkToken.CODE_DOUBLE : MarkToken.CODE_SINGLE;
+            return getBacktickToken(c1);
         case '\\':
-            switch (c1)
-            {
-            case '\\':
-            case '[':
-            case ']':
-            case '(':
-            case ')':
-            case '{':
-            case '}':
-            case '#':
-            case '"':
-            case '\'':
-            case '.':
-            case '>':
-            case '<':
-            case '*':
-            case '+':
-            case '-':
-            case '_':
-            case '!':
-            case '`':
-            case '~':
-            case '^':
-                return MarkToken.ESCAPE;
-            default:
-                return MarkToken.NONE;
-            }
+            return getEscapeToken(c1);
         case '<':
-            if (this.useExtensions && c1 == '<')
-            {
-                return MarkToken.X_LAQUO;
-            }
-            return MarkToken.HTML;
+            return getLessThanToken(c1);
         case '&':
             return MarkToken.ENTITY;
         default:
-            if (this.useExtensions)
-            {
-                switch (c)
-                {
-                case '-':
-                    if (c1 == '-')
-                    {
-                        return c2 == '-' ? MarkToken.X_MDASH : MarkToken.X_NDASH;
-                    }
-                    break;
-                case '^':
-                    return c0 == '^' || c1 == '^' ? MarkToken.NONE : MarkToken.SUPER;
-                case '>':
-                    if (c1 == '>')
-                    {
-                        return MarkToken.X_RAQUO;
-                    }
-                    break;
-                case '.':
-                    if (c1 == '.' && c2 == '.')
-                    {
-                        return MarkToken.X_HELLIP;
-                    }
-                    break;
-                case '(':
-                    if (c1 == 'C' && c2 == ')')
-                    {
-                        return MarkToken.X_COPY;
-                    }
-                    if (c1 == 'R' && c2 == ')')
-                    {
-                        return MarkToken.X_REG;
-                    }
-                    if (c1 == 'T' & c2 == 'M' & c3 == ')')
-                    {
-                        return MarkToken.X_TRADE;
-                    }
-                    break;
-                case '"':
-                    if (!Character.isLetterOrDigit(c0) && c1 != ' ')
-                    {
-                        return MarkToken.X_LDQUO;
-                    }
-                    if (c0 != ' ' && !Character.isLetterOrDigit(c1))
-                    {
-                        return MarkToken.X_RDQUO;
-                    }
-                    break;
-                }
-            }
+            return getExtensionToken(c0, c, c1, c2, c3);
+        }
+    }
+
+    /**
+     * Gets token for '*' character.
+     */
+    private MarkToken getStarToken(final char c0, final char c1, final char c2)
+    {
+        if (c1 == '*')
+        {
+            return c0 != ' ' || c2 != ' ' ? MarkToken.STRONG_STAR : MarkToken.EM_STAR;
+        }
+        return c0 != ' ' || c1 != ' ' ? MarkToken.EM_STAR : MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '_' character.
+     */
+    private MarkToken getUnderscoreToken(final char c0, final char c1, final char c2)
+    {
+        if (c1 == '_')
+        {
+            return c0 != ' ' || c2 != ' ' ? MarkToken.STRONG_UNDERSCORE : MarkToken.EM_UNDERSCORE;
+        }
+        if (this.useExtensions)
+        {
+            return Character.isLetterOrDigit(c0) && c0 != '_' && Character.isLetterOrDigit(c1) ? MarkToken.NONE
+                    : MarkToken.EM_UNDERSCORE;
+        }
+        return c0 != ' ' || c1 != ' ' ? MarkToken.EM_UNDERSCORE : MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '!' character.
+     */
+    private MarkToken getExclamationToken(final char c1)
+    {
+        return c1 == '[' ? MarkToken.IMAGE : MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '[' character.
+     */
+    private MarkToken getOpenBracketToken(final char c1)
+    {
+        if (this.useExtensions && c1 == '[')
+        {
+            return MarkToken.X_LINK_OPEN;
+        }
+        return MarkToken.LINK;
+    }
+
+    /**
+     * Gets token for ']' character.
+     */
+    private MarkToken getCloseBracketToken(final char c1)
+    {
+        if (this.useExtensions && c1 == ']')
+        {
+            return MarkToken.X_LINK_CLOSE;
+        }
+        return MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '`' character.
+     */
+    private MarkToken getBacktickToken(final char c1)
+    {
+        return c1 == '`' ? MarkToken.CODE_DOUBLE : MarkToken.CODE_SINGLE;
+    }
+
+    /**
+     * Gets token for '\' character.
+     */
+    private MarkToken getEscapeToken(final char c1)
+    {
+        switch (c1)
+        {
+        case '\\':
+        case '[':
+        case ']':
+        case '(':
+        case ')':
+        case '{':
+        case '}':
+        case '#':
+        case '"':
+        case '\'':
+        case '.':
+        case '>':
+        case '<':
+        case '*':
+        case '+':
+        case '-':
+        case '_':
+        case '!':
+        case '`':
+        case '~':
+        case '^':
+            return MarkToken.ESCAPE;
+        default:
             return MarkToken.NONE;
         }
+    }
+
+    /**
+     * Gets token for '<' character.
+     */
+    private MarkToken getLessThanToken(final char c1)
+    {
+        if (this.useExtensions && c1 == '<')
+        {
+            return MarkToken.X_LAQUO;
+        }
+        return MarkToken.HTML;
+    }
+
+    /**
+     * Gets extension tokens for various characters.
+     */
+    private MarkToken getExtensionToken(final char c0, final char c, final char c1, final char c2, final char c3)
+    {
+        if (!this.useExtensions)
+        {
+            return MarkToken.NONE;
+        }
+
+        switch (c)
+        {
+        case '-':
+            return getDashToken(c1, c2);
+        case '^':
+            return getSuperscriptToken(c0, c1);
+        case '>':
+            return getRightAngleToken(c1);
+        case '.':
+            return getDotToken(c1, c2);
+        case '(':
+            return getParenToken(c1, c2, c3);
+        case '"':
+            return getQuoteToken(c0, c1);
+        default:
+            return MarkToken.NONE;
+        }
+    }
+
+    /**
+     * Gets token for '-' character in extensions.
+     */
+    private MarkToken getDashToken(final char c1, final char c2)
+    {
+        if (c1 == '-')
+        {
+            return c2 == '-' ? MarkToken.X_MDASH : MarkToken.X_NDASH;
+        }
+        return MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '^' character in extensions.
+     */
+    private MarkToken getSuperscriptToken(final char c0, final char c1)
+    {
+        return c0 == '^' || c1 == '^' ? MarkToken.NONE : MarkToken.SUPER;
+    }
+
+    /**
+     * Gets token for '>' character in extensions.
+     */
+    private MarkToken getRightAngleToken(final char c1)
+    {
+        return c1 == '>' ? MarkToken.X_RAQUO : MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '.' character in extensions.
+     */
+    private MarkToken getDotToken(final char c1, final char c2)
+    {
+        if (c1 == '.' && c2 == '.')
+        {
+            return MarkToken.X_HELLIP;
+        }
+        return MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '(' character in extensions.
+     */
+    private MarkToken getParenToken(final char c1, final char c2, final char c3)
+    {
+        if (c1 == 'C' && c2 == ')')
+        {
+            return MarkToken.X_COPY;
+        }
+        if (c1 == 'R' && c2 == ')')
+        {
+            return MarkToken.X_REG;
+        }
+        if (c1 == 'T' && c2 == 'M' && c3 == ')')
+        {
+            return MarkToken.X_TRADE;
+        }
+        return MarkToken.NONE;
+    }
+
+    /**
+     * Gets token for '"' character in extensions.
+     */
+    private MarkToken getQuoteToken(final char c0, final char c1)
+    {
+        if (!Character.isLetterOrDigit(c0) && c1 != ' ')
+        {
+            return MarkToken.X_LDQUO;
+        }
+        if (c0 != ' ' && !Character.isLetterOrDigit(c1))
+        {
+            return MarkToken.X_RDQUO;
+        }
+        return MarkToken.NONE;
     }
 
     /**
