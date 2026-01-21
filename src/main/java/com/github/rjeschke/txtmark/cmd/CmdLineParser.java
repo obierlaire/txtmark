@@ -200,99 +200,188 @@ final class CmdLineParser
 
         parseArgs(objs, allArgs, shortArgs, longArgs);
 
-        int minArgLen = 0;
-
-        for (final Arg a : allArgs)
-        {
-            int len = a.toString().length();
-            if (!a.isSwitch)
-            {
-                ++len;
-                len += a.getResolvedType().toString().length();
-                if (a.isCatchAll())
-                {
-                    ++len;
-                }
-                else if (a.isList())
-                {
-                    len += 6;
-                }
-            }
-            minArgLen = Math.max(minArgLen, len);
-        }
-        minArgLen += 2;
+        final int minArgLen = calculateMinArgumentLength(allArgs);
+        
         if (sort)
         {
             Collections.sort(allArgs);
         }
 
+        return buildHelpText(allArgs, columnWidth, minArgLen);
+    }
+
+    /**
+     * Calculates the minimum argument length for formatting.
+     */
+    private static int calculateMinArgumentLength(final List<Arg> allArgs)
+    {
+        int minArgLen = 0;
+
+        for (final Arg a : allArgs)
+        {
+            int len = calculateArgumentDisplayLength(a);
+            minArgLen = Math.max(minArgLen, len);
+        }
+        
+        return minArgLen + 2;
+    }
+
+    /**
+     * Calculates the display length of a single argument.
+     */
+    private static int calculateArgumentDisplayLength(final Arg arg)
+    {
+        int len = arg.toString().length();
+        
+        if (!arg.isSwitch)
+        {
+            ++len;
+            len += arg.getResolvedType().toString().length();
+            
+            if (arg.isCatchAll())
+            {
+                ++len;
+            }
+            else if (arg.isList())
+            {
+                len += 6;
+            }
+        }
+        
+        return len;
+    }
+
+    /**
+     * Builds the complete help text from the arguments.
+     */
+    private static String buildHelpText(final List<Arg> allArgs, final int columnWidth, final int minArgLen)
+    {
         final StringBuilder sb = new StringBuilder();
 
         for (final Arg a : allArgs)
         {
-            final StringBuilder line = new StringBuilder();
-            line.append(' ');
-            line.append(a);
-            if (!a.isSwitch)
-            {
-                line.append(' ');
-                line.append(a.getResolvedType().toString().toLowerCase());
-                if (a.isCatchAll())
-                {
-                    line.append('s');
-                }
-                else if (a.isList())
-                {
-                    line.append('[');
-                    line.append(a.itemSep);
-                    line.append("...]");
-                }
-            }
-            while (line.length() < minArgLen)
-            {
-                line.append(' ');
-            }
-
-            line.append(':');
-
-            final StringBuilder desc = new StringBuilder(a.desc.trim());
-
-            final String defVal = defaultToString(a.safeFieldGet(), a.type, a);
-
-            if (defVal != null)
-            {
-                desc.append(" Default is: '");
-                desc.append(defVal);
-                desc.append("'.");
-            }
-
-            final List<String> toks = Strings.split(desc.toString(), ' ');
-
-            for (final String s : toks)
-            {
-                if (line.length() + s.length() + 1 > columnWidth)
-                {
-                    sb.append(line);
-                    sb.append('\n');
-                    line.setLength(0);
-                    while (line.length() <= minArgLen)
-                    {
-                        line.append(' ');
-                    }
-                    line.append(' ');
-                }
-                line.append(' ');
-                line.append(s);
-            }
-
-            if (line.length() > minArgLen)
-            {
-                sb.append(line);
-                sb.append('\n');
-            }
+            appendArgumentHelp(sb, a, columnWidth, minArgLen);
         }
 
         return sb.toString();
+    }
+
+    /**
+     * Appends help text for a single argument.
+     */
+    private static void appendArgumentHelp(final StringBuilder sb, final Arg arg, final int columnWidth, final int minArgLen)
+    {
+        final StringBuilder line = buildArgumentLine(arg, minArgLen);
+        final StringBuilder desc = buildDescription(arg);
+        final List<String> tokens = Strings.split(desc.toString(), ' ');
+        
+        appendWrappedDescription(sb, line, tokens, columnWidth, minArgLen);
+    }
+
+    /**
+     * Builds the argument line with proper formatting.
+     */
+    private static StringBuilder buildArgumentLine(final Arg arg, final int minArgLen)
+    {
+        final StringBuilder line = new StringBuilder();
+        line.append(' ');
+        line.append(arg);
+        
+        appendArgumentType(line, arg);
+        padToMinLength(line, minArgLen);
+        line.append(':');
+        
+        return line;
+    }
+
+    /**
+     * Appends argument type information to the line.
+     */
+    private static void appendArgumentType(final StringBuilder line, final Arg arg)
+    {
+        if (!arg.isSwitch)
+        {
+            line.append(' ');
+            line.append(arg.getResolvedType().toString().toLowerCase());
+            
+            if (arg.isCatchAll())
+            {
+                line.append('s');
+            }
+            else if (arg.isList())
+            {
+                line.append('[');
+                line.append(arg.itemSep);
+                line.append("...]");
+            }
+        }
+    }
+
+    /**
+     * Pads the line to minimum length.
+     */
+    private static void padToMinLength(final StringBuilder line, final int minArgLen)
+    {
+        while (line.length() < minArgLen)
+        {
+            line.append(' ');
+        }
+    }
+
+    /**
+     * Builds the description text including default values.
+     */
+    private static StringBuilder buildDescription(final Arg arg)
+    {
+        final StringBuilder desc = new StringBuilder(arg.desc.trim());
+        final String defVal = defaultToString(arg.safeFieldGet(), arg.type, arg);
+
+        if (defVal != null)
+        {
+            desc.append(" Default is: '");
+            desc.append(defVal);
+            desc.append("'.");
+        }
+
+        return desc;
+    }
+
+    /**
+     * Appends wrapped description text to the help output.
+     */
+    private static void appendWrappedDescription(final StringBuilder sb, final StringBuilder line, 
+            final List<String> tokens, final int columnWidth, final int minArgLen)
+    {
+        for (final String token : tokens)
+        {
+            if (line.length() + token.length() + 1 > columnWidth)
+            {
+                sb.append(line);
+                sb.append('\n');
+                resetLineForWrapping(line, minArgLen);
+            }
+            line.append(' ');
+            line.append(token);
+        }
+
+        if (line.length() > minArgLen)
+        {
+            sb.append(line);
+            sb.append('\n');
+        }
+    }
+
+    /**
+     * Resets the line for text wrapping continuation.
+     */
+    private static void resetLineForWrapping(final StringBuilder line, final int minArgLen)
+    {
+        line.setLength(0);
+        while (line.length() <= minArgLen)
+        {
+            line.append(' ');
+        }
+        line.append(' ');
     }
 
     /**
