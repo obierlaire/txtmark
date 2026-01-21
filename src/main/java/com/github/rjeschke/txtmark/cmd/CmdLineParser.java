@@ -194,105 +194,143 @@ final class CmdLineParser
     public static String generateHelp(final int columnWidth, final boolean sort, final Object... objs)
             throws IOException
     {
+        final List<Arg> allArgs = parseAndPrepareArgs(objs, sort);
+        final int minArgLen = calculateMinArgLength(allArgs);
+        return buildHelpText(allArgs, columnWidth, minArgLen);
+    }
+
+    private static List<Arg> parseAndPrepareArgs(final Object[] objs, final boolean sort) throws IOException
+    {
         final List<Arg> allArgs = Colls.list();
         final HashMap<String, Arg> shortArgs = new HashMap<String, Arg>();
         final HashMap<String, Arg> longArgs = new HashMap<String, Arg>();
 
         parseArgs(objs, allArgs, shortArgs, longArgs);
 
-        int minArgLen = 0;
-
-        for (final Arg a : allArgs)
-        {
-            int len = a.toString().length();
-            if (!a.isSwitch)
-            {
-                ++len;
-                len += a.getResolvedType().toString().length();
-                if (a.isCatchAll())
-                {
-                    ++len;
-                }
-                else if (a.isList())
-                {
-                    len += 6;
-                }
-            }
-            minArgLen = Math.max(minArgLen, len);
-        }
-        minArgLen += 2;
         if (sort)
         {
             Collections.sort(allArgs);
         }
 
-        final StringBuilder sb = new StringBuilder();
+        return allArgs;
+    }
 
+    private static int calculateMinArgLength(final List<Arg> allArgs)
+    {
+        int minArgLen = 0;
         for (final Arg a : allArgs)
         {
-            final StringBuilder line = new StringBuilder();
-            line.append(' ');
-            line.append(a);
-            if (!a.isSwitch)
+            int len = calculateArgDisplayLength(a);
+            minArgLen = Math.max(minArgLen, len);
+        }
+        return minArgLen + 2;
+    }
+
+    private static int calculateArgDisplayLength(final Arg arg)
+    {
+        int len = arg.toString().length();
+        if (!arg.isSwitch)
+        {
+            len += 1 + arg.getResolvedType().toString().length();
+            if (arg.isCatchAll())
             {
-                line.append(' ');
-                line.append(a.getResolvedType().toString().toLowerCase());
-                if (a.isCatchAll())
-                {
-                    line.append('s');
-                }
-                else if (a.isList())
-                {
-                    line.append('[');
-                    line.append(a.itemSep);
-                    line.append("...]");
-                }
+                len += 1;
             }
-            while (line.length() < minArgLen)
+            else if (arg.isList())
             {
-                line.append(' ');
-            }
-
-            line.append(':');
-
-            final StringBuilder desc = new StringBuilder(a.desc.trim());
-
-            final String defVal = defaultToString(a.safeFieldGet(), a.type, a);
-
-            if (defVal != null)
-            {
-                desc.append(" Default is: '");
-                desc.append(defVal);
-                desc.append("'.");
-            }
-
-            final List<String> toks = Strings.split(desc.toString(), ' ');
-
-            for (final String s : toks)
-            {
-                if (line.length() + s.length() + 1 > columnWidth)
-                {
-                    sb.append(line);
-                    sb.append('\n');
-                    line.setLength(0);
-                    while (line.length() <= minArgLen)
-                    {
-                        line.append(' ');
-                    }
-                    line.append(' ');
-                }
-                line.append(' ');
-                line.append(s);
-            }
-
-            if (line.length() > minArgLen)
-            {
-                sb.append(line);
-                sb.append('\n');
+                len += 6;
             }
         }
+        return len;
+    }
 
+    private static String buildHelpText(final List<Arg> allArgs, final int columnWidth, final int minArgLen)
+    {
+        final StringBuilder sb = new StringBuilder();
+        for (final Arg a : allArgs)
+        {
+            appendArgHelp(sb, a, columnWidth, minArgLen);
+        }
         return sb.toString();
+    }
+
+    private static void appendArgHelp(final StringBuilder sb, final Arg arg, final int columnWidth, final int minArgLen)
+    {
+        final StringBuilder line = createArgHeader(arg, minArgLen);
+        final String description = createDescription(arg);
+        appendWrappedDescription(sb, line, description, columnWidth, minArgLen);
+    }
+
+    private static StringBuilder createArgHeader(final Arg arg, final int minArgLen)
+    {
+        final StringBuilder line = new StringBuilder();
+        line.append(' ').append(arg);
+        
+        if (!arg.isSwitch)
+        {
+            appendTypeInfo(line, arg);
+        }
+        
+        padToMinLength(line, minArgLen);
+        line.append(':');
+        return line;
+    }
+
+    private static void appendTypeInfo(final StringBuilder line, final Arg arg)
+    {
+        line.append(' ').append(arg.getResolvedType().toString().toLowerCase());
+        if (arg.isCatchAll())
+        {
+            line.append('s');
+        }
+        else if (arg.isList())
+        {
+            line.append('[').append(arg.itemSep).append("...]");
+        }
+    }
+
+    private static void padToMinLength(final StringBuilder line, final int minLength)
+    {
+        while (line.length() < minLength)
+        {
+            line.append(' ');
+        }
+    }
+
+    private static String createDescription(final Arg arg)
+    {
+        final StringBuilder desc = new StringBuilder(arg.desc.trim());
+        final String defVal = defaultToString(arg.safeFieldGet(), arg.type, arg);
+        
+        if (defVal != null)
+        {
+            desc.append(" Default is: '").append(defVal).append("'.");
+        }
+        
+        return desc.toString();
+    }
+
+    private static void appendWrappedDescription(final StringBuilder sb, final StringBuilder line, 
+                                               final String description, final int columnWidth, final int minArgLen)
+    {
+        final List<String> words = Strings.split(description, ' ');
+        
+        for (final String word : words)
+        {
+            if (line.length() + word.length() + 1 > columnWidth)
+            {
+                sb.append(line).append('\n');
+                line.setLength(0);
+                padToMinLength(line, minArgLen);
+                line.append(' ');
+            }
+            line.append(' ').append(word);
+        }
+
+        if (line.length() > minArgLen)
+        {
+            sb.append(line).append('\n');
+        }
     }
 
     /**
