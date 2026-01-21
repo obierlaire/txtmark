@@ -286,88 +286,248 @@ class Line
             return LineType.CODE;
         }
 
-        if (this.value.charAt(this.leading) == '#')
+        final LineType basicType = getBasicLineType();
+        if (basicType != null)
         {
-            return LineType.HEADLINE;
+            return basicType;
         }
 
-        if (this.value.charAt(this.leading) == '>')
+        final LineType fencedType = getFencedCodeType(configuration);
+        if (fencedType != null)
         {
-            return LineType.BQUOTE;
+            return fencedType;
         }
 
-        if (configuration.forceExtendedProfile)
+        final LineType hrType = getHorizontalRuleType();
+        if (hrType != null)
         {
-            if (this.value.length() - this.leading - this.trailing > 2)
-            {
-                if (this.value.charAt(this.leading) == '`'
-                        && this.countCharsStart('`', configuration.allowSpacesInFencedDelimiters) >= 3)
-                {
-                    return LineType.FENCED_CODE;
-                }
-                if (this.value.charAt(this.leading) == '~'
-                        && this.countCharsStart('~', configuration.allowSpacesInFencedDelimiters) >= 3)
-                {
-                    return LineType.FENCED_CODE;
-                }
-            }
+            return hrType;
         }
 
-        if (this.value.length() - this.leading - this.trailing > 2
-                && (this.value.charAt(this.leading) == '*' || this.value.charAt(this.leading) == '-' || this.value
-                        .charAt(this.leading) == '_'))
+        final LineType listType = getListType();
+        if (listType != null)
         {
-            if (this.countChars(this.value.charAt(this.leading)) >= 3)
-            {
-                return LineType.HR;
-            }
+            return listType;
         }
 
-        if (this.value.length() - this.leading >= 2 && this.value.charAt(this.leading + 1) == ' ')
+        final LineType xmlType = getXmlType();
+        if (xmlType != null)
         {
-            switch (this.value.charAt(this.leading))
-            {
-            case '*':
-            case '-':
-            case '+':
-                return LineType.ULIST;
-            }
+            return xmlType;
         }
 
-        if (this.value.length() - this.leading >= 3 && Character.isDigit(this.value.charAt(this.leading)))
+        final LineType headlineType = getUnderlineHeadlineType();
+        if (headlineType != null)
         {
-            int i = this.leading + 1;
-            while (i < this.value.length() && Character.isDigit(this.value.charAt(i)))
-            {
-                i++;
-            }
-            if (i + 1 < this.value.length() && this.value.charAt(i) == '.' && this.value.charAt(i + 1) == ' ')
-            {
-                return LineType.OLIST;
-            }
-        }
-
-        if (this.value.charAt(this.leading) == '<')
-        {
-            if (this.checkHTML())
-            {
-                return LineType.XML;
-            }
-        }
-
-        if (this.next != null && !this.next.isEmpty)
-        {
-            if ((this.next.value.charAt(0) == '-') && (this.next.countChars('-') > 0))
-            {
-                return LineType.HEADLINE2;
-            }
-            if ((this.next.value.charAt(0) == '=') && (this.next.countChars('=') > 0))
-            {
-                return LineType.HEADLINE1;
-            }
+            return headlineType;
         }
 
         return LineType.OTHER;
+    }
+
+    /**
+     * Checks for basic line types that can be determined by the first character.
+     *
+     * @return LineType if found, null otherwise
+     */
+    private LineType getBasicLineType()
+    {
+        final char firstChar = this.value.charAt(this.leading);
+        
+        if (firstChar == '#')
+        {
+            return LineType.HEADLINE;
+        }
+        
+        if (firstChar == '>')
+        {
+            return LineType.BQUOTE;
+        }
+        
+        return null;
+    }
+
+    /**
+     * Checks for fenced code blocks.
+     *
+     * @param configuration txtmark configuration
+     * @return LineType.FENCED_CODE if found, null otherwise
+     */
+    private LineType getFencedCodeType(final Configuration configuration)
+    {
+        if (!configuration.forceExtendedProfile)
+        {
+            return null;
+        }
+
+        if (this.value.length() - this.leading - this.trailing <= 2)
+        {
+            return null;
+        }
+
+        final char firstChar = this.value.charAt(this.leading);
+        
+        if (firstChar == '`' && this.countCharsStart('`', configuration.allowSpacesInFencedDelimiters) >= 3)
+        {
+            return LineType.FENCED_CODE;
+        }
+        
+        if (firstChar == '~' && this.countCharsStart('~', configuration.allowSpacesInFencedDelimiters) >= 3)
+        {
+            return LineType.FENCED_CODE;
+        }
+
+        return null;
+    }
+
+    /**
+     * Checks for horizontal rule lines.
+     *
+     * @return LineType.HR if found, null otherwise
+     */
+    private LineType getHorizontalRuleType()
+    {
+        if (this.value.length() - this.leading - this.trailing <= 2)
+        {
+            return null;
+        }
+
+        final char firstChar = this.value.charAt(this.leading);
+        
+        if (isHorizontalRuleChar(firstChar) && this.countChars(firstChar) >= 3)
+        {
+            return LineType.HR;
+        }
+
+        return null;
+    }
+
+    /**
+     * Checks if a character can be used for horizontal rules.
+     *
+     * @param c the character to check
+     * @return true if it's a horizontal rule character
+     */
+    private boolean isHorizontalRuleChar(final char c)
+    {
+        return c == '*' || c == '-' || c == '_';
+    }
+
+    /**
+     * Checks for list types (unordered and ordered).
+     *
+     * @return LineType if found, null otherwise
+     */
+    private LineType getListType()
+    {
+        final LineType unorderedType = getUnorderedListType();
+        if (unorderedType != null)
+        {
+            return unorderedType;
+        }
+
+        return getOrderedListType();
+    }
+
+    /**
+     * Checks for unordered list lines.
+     *
+     * @return LineType.ULIST if found, null otherwise
+     */
+    private LineType getUnorderedListType()
+    {
+        if (this.value.length() - this.leading < 2)
+        {
+            return null;
+        }
+
+        if (this.value.charAt(this.leading + 1) != ' ')
+        {
+            return null;
+        }
+
+        final char firstChar = this.value.charAt(this.leading);
+        if (firstChar == '*' || firstChar == '-' || firstChar == '+')
+        {
+            return LineType.ULIST;
+        }
+
+        return null;
+    }
+
+    /**
+     * Checks for ordered list lines.
+     *
+     * @return LineType.OLIST if found, null otherwise
+     */
+    private LineType getOrderedListType()
+    {
+        if (this.value.length() - this.leading < 3)
+        {
+            return null;
+        }
+
+        if (!Character.isDigit(this.value.charAt(this.leading)))
+        {
+            return null;
+        }
+
+        int i = this.leading + 1;
+        while (i < this.value.length() && Character.isDigit(this.value.charAt(i)))
+        {
+            i++;
+        }
+
+        if (i + 1 < this.value.length() 
+            && this.value.charAt(i) == '.' 
+            && this.value.charAt(i + 1) == ' ')
+        {
+            return LineType.OLIST;
+        }
+
+        return null;
+    }
+
+    /**
+     * Checks for XML/HTML lines.
+     *
+     * @return LineType.XML if found, null otherwise
+     */
+    private LineType getXmlType()
+    {
+        if (this.value.charAt(this.leading) == '<' && this.checkHTML())
+        {
+            return LineType.XML;
+        }
+
+        return null;
+    }
+
+    /**
+     * Checks for underlined headlines (using next line).
+     *
+     * @return LineType if found, null otherwise
+     */
+    private LineType getUnderlineHeadlineType()
+    {
+        if (this.next == null || this.next.isEmpty)
+        {
+            return null;
+        }
+
+        final char nextFirstChar = this.next.value.charAt(0);
+        
+        if (nextFirstChar == '-' && this.next.countChars('-') > 0)
+        {
+            return LineType.HEADLINE2;
+        }
+        
+        if (nextFirstChar == '=' && this.next.countChars('=') > 0)
+        {
+            return LineType.HEADLINE1;
+        }
+
+        return null;
     }
 
     /**
