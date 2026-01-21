@@ -65,69 +65,105 @@ public class Benchmark
             final WLDecorator lineDecorator,
             final ParagraphDecorator paragraphDecorator)
     {
-        final Random rnd = new Random();
-        if (SEED >= 0)
-        {
-            rnd.setSeed(SEED);
-        }
-
+        final Random rnd = initializeRandom();
         final StringBuilder sb = new StringBuilder();
         final StringBuilder line = new StringBuilder();
+        final TextGenerationState state = new TextGenerationState();
 
-        boolean initParagraph = true;
-
-        for (int lineLength = 0, lineCount = 0, paraCount = 0; paraCount < NUM_PARAGRAPHS;)
-        {
-            if (initParagraph)
-            {
-                if (paragraphDecorator != null)
-                {
-                    paragraphDecorator.startParagraph(sb);
-                }
-                initParagraph = false;
-            }
-
-            final String word = createWord(rnd, MIN_WORD_LENGTH, MAX_WORD_LENGTH);
-            final String decorated = wordDecorator != null ? wordDecorator.decorate(word) : word;
-
-            lineLength += word.length();
-            line.append(decorated);
-
-            if (lineLength < MAX_LINE_LENGTH)
-            {
-                lineLength++;
-                line.append(' ');
-            }
-            else
-            {
-                if (lineDecorator != null)
-                {
-                    sb.append(lineDecorator.decorate(line.toString()));
-                }
-                else
-                {
-                    sb.append(line);
-                }
-                sb.append('\n');
-                lineCount++;
-                lineLength = 0;
-                line.setLength(0);
-
-                if (lineCount >= LINES_PER_PARAGRAPH)
-                {
-                    lineCount = 0;
-                    sb.append('\n');
-                    paraCount++;
-                    if (paragraphDecorator != null)
-                    {
-                        paragraphDecorator.endParagraph(sb);
-                    }
-                    initParagraph = true;
-                }
-            }
+        while (state.paraCount < NUM_PARAGRAPHS) {
+            processTextGeneration(rnd, wordDecorator, lineDecorator, paragraphDecorator, sb, line, state);
         }
 
         return sb.toString();
+    }
+
+    private static Random initializeRandom() {
+        final Random rnd = new Random();
+        if (SEED >= 0) {
+            rnd.setSeed(SEED);
+        }
+        return rnd;
+    }
+
+    private static void processTextGeneration(final Random rnd, final WLDecorator wordDecorator,
+            final WLDecorator lineDecorator, final ParagraphDecorator paragraphDecorator,
+            final StringBuilder sb, final StringBuilder line, final TextGenerationState state) {
+        
+        handleParagraphStart(paragraphDecorator, sb, state);
+        
+        final String word = createWord(rnd, MIN_WORD_LENGTH, MAX_WORD_LENGTH);
+        final String decorated = decorateWord(wordDecorator, word);
+        
+        state.lineLength += word.length();
+        line.append(decorated);
+        
+        if (state.lineLength < MAX_LINE_LENGTH) {
+            addWordSeparator(line, state);
+        } else {
+            finalizeLine(lineDecorator, sb, line, state, paragraphDecorator);
+        }
+    }
+
+    private static void handleParagraphStart(final ParagraphDecorator paragraphDecorator, 
+            final StringBuilder sb, final TextGenerationState state) {
+        if (state.initParagraph) {
+            if (paragraphDecorator != null) {
+                paragraphDecorator.startParagraph(sb);
+            }
+            state.initParagraph = false;
+        }
+    }
+
+    private static String decorateWord(final WLDecorator wordDecorator, final String word) {
+        return wordDecorator != null ? wordDecorator.decorate(word) : word;
+    }
+
+    private static void addWordSeparator(final StringBuilder line, final TextGenerationState state) {
+        state.lineLength++;
+        line.append(' ');
+    }
+
+    private static void finalizeLine(final WLDecorator lineDecorator, final StringBuilder sb, 
+            final StringBuilder line, final TextGenerationState state, final ParagraphDecorator paragraphDecorator) {
+        appendDecoratedLine(lineDecorator, sb, line);
+        sb.append('\n');
+        state.lineCount++;
+        resetLineState(line, state);
+        
+        if (state.lineCount >= LINES_PER_PARAGRAPH) {
+            completeParagraph(paragraphDecorator, sb, state);
+        }
+    }
+
+    private static void appendDecoratedLine(final WLDecorator lineDecorator, final StringBuilder sb, 
+            final StringBuilder line) {
+        if (lineDecorator != null) {
+            sb.append(lineDecorator.decorate(line.toString()));
+        } else {
+            sb.append(line);
+        }
+    }
+
+    private static void resetLineState(final StringBuilder line, final TextGenerationState state) {
+        state.lineLength = 0;
+        line.setLength(0);
+    }
+
+    private static void completeParagraph(final ParagraphDecorator paragraphDecorator, final StringBuilder sb, final TextGenerationState state) {
+        state.lineCount = 0;
+        sb.append('\n');
+        state.paraCount++;
+        if (paragraphDecorator != null) {
+            paragraphDecorator.endParagraph(sb);
+        }
+        state.initParagraph = true;
+    }
+
+    private static class TextGenerationState {
+        int lineLength = 0;
+        int lineCount = 0;
+        int paraCount = 0;
+        boolean initParagraph = true;
     }
 
     private final static WLDecorator EMPHASIS = new WLDecorator()
