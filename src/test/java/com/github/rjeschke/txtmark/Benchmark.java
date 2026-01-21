@@ -35,7 +35,7 @@ public class Benchmark
     private static final int     NUM_PARAGRAPHS      = 30;
 
     // scratch area
-    private static int REF_COUNTER = 0;
+    private static int refCounter = 0;
 
     private static String createWord(final Random rnd, final int minLength, final int maxLength)
     {
@@ -180,7 +180,7 @@ public class Benchmark
         @Override
         public String decorate(final String word)
         {
-            final int id = REF_COUNTER++;
+            final int id = refCounter++;
             return "[" + word + "][id" + id + "]";
         }
     };
@@ -192,13 +192,13 @@ public class Benchmark
         @Override
         public void startParagraph(final StringBuilder out)
         {
-            this.startId = REF_COUNTER;
+            this.startId = refCounter;
         }
 
         @Override
         public void endParagraph(final StringBuilder out)
         {
-            for (int i = this.startId; i < REF_COUNTER; i++)
+            for (int i = this.startId; i < refCounter; i++)
             {
                 out.append("[id");
                 out.append(i);
