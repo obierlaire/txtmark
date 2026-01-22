@@ -130,14 +130,7 @@ public class Benchmark
         return sb.toString();
     }
 
-    private final static WLDecorator EMPHASIS = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "*" + word + "*";
-        }
-    };
+    private final static WLDecorator EMPHASIS = (final String word) -> "*" + word + "*";
 
     private final static WLDecorator STRONG = new WLDecorator()
     {
