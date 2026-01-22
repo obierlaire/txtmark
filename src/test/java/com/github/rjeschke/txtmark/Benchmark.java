@@ -76,7 +76,11 @@ public class Benchmark
 
         boolean initParagraph = true;
 
-        for (int lineLength = 0, lineCount = 0, paraCount = 0; paraCount < NUM_PARAGRAPHS;)
+        int lineLength = 0;
+        int lineCount = 0; 
+        int paraCount = 0;
+        
+        while (paraCount < NUM_PARAGRAPHS)
         {
             if (initParagraph)
             {
@@ -90,13 +94,14 @@ public class Benchmark
             final String word = createWord(rnd, MIN_WORD_LENGTH, MAX_WORD_LENGTH);
             final String decorated = wordDecorator != null ? wordDecorator.decorate(word) : word;
 
-            lineLength += word.length();
+            int newLineLength = lineLength + word.length();
             line.append(decorated);
 
-            if (lineLength < MAX_LINE_LENGTH)
+            if (newLineLength < MAX_LINE_LENGTH)
             {
-                lineLength++;
+                newLineLength++;
                 line.append(' ');
+                lineLength = newLineLength;
             }
             else
             {
