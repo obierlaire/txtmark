@@ -130,59 +130,19 @@ public class Benchmark
         return sb.toString();
     }
 
-    private final static WLDecorator EMPHASIS = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "*" + word + "*";
-        }
-    };
+    private final static WLDecorator EMPHASIS = word -> "*" + word + "*";
 
-    private final static WLDecorator STRONG = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "**" + word + "**";
-        }
-    };
+    private final static WLDecorator STRONG = word -> "**" + word + "**";
 
-    private final static WLDecorator EMPHASIS_STRONG = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "***" + word + "***";
-        }
-    };
+    private final static WLDecorator EMPHASIS_STRONG = word -> "***" + word + "***";
 
-    private final static WLDecorator INLINE_CODE = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "`" + word + "`";
-        }
-    };
+    private final static WLDecorator INLINE_CODE = word -> "`" + word + "`";
 
-    private final static WLDecorator LINKS = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "[" + word + "](http://www.example.com/" + word + ")";
-        }
-    };
+    private final static WLDecorator LINKS = word -> "[" + word + "](http://www.example.com/" + word + ")";
 
-    private final static WLDecorator REF_LINKS = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            final int id = REF_COUNTER++;
-            return "[" + word + "][id" + id + "]";
-        }
+    private final static WLDecorator REF_LINKS = word -> {
+        final int id = REF_COUNTER++;
+        return "[" + word + "][id" + id + "]";
     };
 
     private final static ParagraphDecorator REF_LINKS_PARA = new ParagraphDecorator()
@@ -209,41 +169,13 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator HTML_WRAP = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "<span>" + word + "</span>";
-        }
-    };
+    private final static WLDecorator HTML_WRAP = word -> "<span>" + word + "</span>";
 
-    private final static WLDecorator MANUAL_LINE_BREAKS = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return word + "  ";
-        }
-    };
+    private final static WLDecorator MANUAL_LINE_BREAKS = word -> word + "  ";
 
-    private final static WLDecorator CODE_LINES = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "    " + word;
-        }
-    };
+    private final static WLDecorator CODE_LINES = word -> "    " + word;
 
-    private final static WLDecorator BLOCK_QUOTE = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "> " + word;
-        }
-    };
+    private final static WLDecorator BLOCK_QUOTE = word -> "> " + word;
 
     private static class Settings
     {
