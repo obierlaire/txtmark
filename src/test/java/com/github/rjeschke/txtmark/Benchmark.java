@@ -139,7 +139,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator STRONG = new WLDecorator()
+    private static final WLDecorator STRONG = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -148,7 +148,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator EMPHASIS_STRONG = new WLDecorator()
+    private static final WLDecorator EMPHASIS_STRONG = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
