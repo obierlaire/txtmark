@@ -60,7 +60,7 @@ public class Benchmark
         public void endParagraph(StringBuilder out);
     }
 
-    private final static String createText(
+    private static final String createText(
             final WLDecorator wordDecorator,
             final WLDecorator lineDecorator,
             final ParagraphDecorator paragraphDecorator)
@@ -130,7 +130,7 @@ public class Benchmark
         return sb.toString();
     }
 
-    private final static WLDecorator EMPHASIS = new WLDecorator()
+    private static final WLDecorator EMPHASIS = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -139,7 +139,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator STRONG = new WLDecorator()
+    private static final WLDecorator STRONG = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -148,7 +148,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator EMPHASIS_STRONG = new WLDecorator()
+    private static final WLDecorator EMPHASIS_STRONG = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -157,7 +157,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator INLINE_CODE = new WLDecorator()
+    private static final WLDecorator INLINE_CODE = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -166,7 +166,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator LINKS = new WLDecorator()
+    private static final WLDecorator LINKS = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -175,7 +175,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator REF_LINKS = new WLDecorator()
+    private static final WLDecorator REF_LINKS = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -185,7 +185,7 @@ public class Benchmark
         }
     };
 
-    private final static ParagraphDecorator REF_LINKS_PARA = new ParagraphDecorator()
+    private static final ParagraphDecorator REF_LINKS_PARA = new ParagraphDecorator()
     {
         private int startId = 0;
 
@@ -209,7 +209,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator HTML_WRAP = new WLDecorator()
+    private static final WLDecorator HTML_WRAP = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -218,7 +218,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator MANUAL_LINE_BREAKS = new WLDecorator()
+    private static final WLDecorator MANUAL_LINE_BREAKS = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -227,7 +227,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator CODE_LINES = new WLDecorator()
+    private static final WLDecorator CODE_LINES = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -236,7 +236,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator BLOCK_QUOTE = new WLDecorator()
+    private static final WLDecorator BLOCK_QUOTE = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
@@ -277,7 +277,7 @@ public class Benchmark
         }
     }
 
-    private final static Settings[] SETTINGS =
+    private static final Settings[] SETTINGS =
     {
             new Settings("default"),
             new Settings("manual linebreaks", null, MANUAL_LINE_BREAKS),
