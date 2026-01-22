@@ -76,7 +76,11 @@ public class Benchmark
 
         boolean initParagraph = true;
 
-        for (int lineLength = 0, lineCount = 0, paraCount = 0; paraCount < NUM_PARAGRAPHS;)
+        int lineLength = 0;
+        int lineCount = 0;
+        int paraCount = 0;
+        
+        while (paraCount < NUM_PARAGRAPHS)
         {
             if (initParagraph)
             {
