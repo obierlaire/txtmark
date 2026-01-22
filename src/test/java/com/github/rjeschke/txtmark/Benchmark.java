@@ -139,23 +139,9 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator STRONG = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "**" + word + "**";
-        }
-    };
+    private final static WLDecorator STRONG = word -> "**" + word + "**";
 
-    private final static WLDecorator EMPHASIS_STRONG = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "***" + word + "***";
-        }
-    };
+    private final static WLDecorator EMPHASIS_STRONG = word -> "***" + word + "***";
 
     private final static WLDecorator INLINE_CODE = new WLDecorator()
     {
