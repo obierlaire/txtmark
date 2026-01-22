@@ -75,8 +75,9 @@ public class Benchmark
         final StringBuilder line = new StringBuilder();
 
         boolean initParagraph = true;
+        int lineCount = 0;
 
-        for (int lineLength = 0, lineCount = 0, paraCount = 0; paraCount < NUM_PARAGRAPHS;)
+        for (int lineLength = 0, paraCount = 0; paraCount < NUM_PARAGRAPHS;)
         {
             if (initParagraph)
             {
