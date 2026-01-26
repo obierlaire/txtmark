@@ -157,14 +157,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator INLINE_CODE = new WLDecorator()
-    {
-        @Override
-        public String decorate(final String word)
-        {
-            return "`" + word + "`";
-        }
-    };
+    private final static WLDecorator INLINE_CODE = (word) -> "`" + word + "`";
 
     private final static WLDecorator LINKS = new WLDecorator()
     {
