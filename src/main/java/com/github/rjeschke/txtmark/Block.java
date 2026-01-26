@@ -84,27 +84,28 @@ class Block
             level++;
             start++;
         }
-        while (start < line.value.length() && line.value.charAt(start) == ' ')
+        while (start < line.getValue().length() && line.getValue().charAt(start) == ' ')
         {
             start++;
         }
-        if (start >= line.value.length())
+        if (start >= line.getValue().length())
         {
             line.setEmpty();
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
+            int end = line.getValue().length() - line.getTrailing() - 1;
+            while (line.getValue().charAt(end) == '#')
             {
                 end--;
             }
-            while (line.value.charAt(end) == ' ')
+            while (line.getValue().charAt(end) == ' ')
             {
                 end--;
             }
-            line.value = line.value.substring(start, end + 1);
-            line.leading = line.trailing = 0;
+            line.setValue(line.getValue().substring(start, end + 1));
+            line.setLeading(0);
+            line.setTrailing(0);
         }
         this.hlDepth = Math.min(level, 6);
     }

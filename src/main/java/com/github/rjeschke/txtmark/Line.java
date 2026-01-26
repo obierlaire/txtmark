@@ -188,6 +188,66 @@ class Line
     }
 
     /**
+     * Gets the value of this line.
+     *
+     * @return The line's value
+     */
+    public String getValue()
+    {
+        return this.value;
+    }
+
+    /**
+     * Sets the value of this line.
+     *
+     * @param value The new value
+     */
+    public void setValue(String value)
+    {
+        this.value = value;
+    }
+
+    /**
+     * Gets the leading spaces count.
+     *
+     * @return The number of leading spaces
+     */
+    public int getLeading()
+    {
+        return this.leading;
+    }
+
+    /**
+     * Sets the leading spaces count.
+     *
+     * @param leading The number of leading spaces
+     */
+    public void setLeading(int leading)
+    {
+        this.leading = leading;
+    }
+
+    /**
+     * Gets the trailing spaces count.
+     *
+     * @return The number of trailing spaces
+     */
+    public int getTrailing()
+    {
+        return this.trailing;
+    }
+
+    /**
+     * Sets the trailing spaces count.
+     *
+     * @param trailing The number of trailing spaces
+     */
+    public void setTrailing(int trailing)
+    {
+        this.trailing = trailing;
+    }
+
+    /**
      * Marks this line empty. Also sets previous/next line's empty attributes.
      */
     public void setEmpty()
