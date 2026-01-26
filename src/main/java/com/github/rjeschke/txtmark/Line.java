@@ -597,4 +597,24 @@ class Line
         }
         return false;
     }
+
+    /**
+     * Gets the value of this line.
+     *
+     * @return The line value
+     */
+    public String getValue()
+    {
+        return this.value;
+    }
+
+    /**
+     * Gets the next line.
+     *
+     * @return The next line
+     */
+    public Line getNext()
+    {
+        return this.next;
+    }
 }

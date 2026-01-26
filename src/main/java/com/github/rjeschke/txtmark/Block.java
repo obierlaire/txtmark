@@ -22,8 +22,11 @@ package com.github.rjeschke.txtmark;
  */
 class Block
 {
+    /** Default block type constant. */
+    private static final BlockType DEFAULT_BLOCK_TYPE = BlockType.NONE;
+    
     /** This block's type. */
-    public BlockType type    = BlockType.NONE;
+    public BlockType type    = DEFAULT_BLOCK_TYPE;
     /** Head and tail of linked lines. */
     public Line      lines   = null, lineTail = null;
     /** Head and tail of child blocks. */
@@ -99,11 +102,11 @@ class Block
             {
                 end--;
             }
-            while (line.value.charAt(end) == ' ')
+            while (line.getValue().charAt(end) == ' ')
             {
                 end--;
             }
-            line.value = line.value.substring(start, end + 1);
+            line.value = line.getValue().substring(start, end + 1);
             line.leading = line.trailing = 0;
         }
         this.hlDepth = Math.min(level, 6);
@@ -137,7 +140,7 @@ class Block
                 }
                 line.initLeading();
             }
-            line = line.next;
+            line = line.getNext();
         }
     }
 
