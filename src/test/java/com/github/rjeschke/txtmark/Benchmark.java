@@ -166,7 +166,7 @@ public class Benchmark
         }
     };
 
-    private final static WLDecorator LINKS = new WLDecorator()
+    private static final WLDecorator LINKS = new WLDecorator()
     {
         @Override
         public String decorate(final String word)
