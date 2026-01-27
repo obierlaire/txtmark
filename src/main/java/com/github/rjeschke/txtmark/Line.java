@@ -50,6 +50,41 @@ class Line
     }
 
     /**
+     * Gets the value of this line.
+     * @return the line value
+     */
+    public String getValue()
+    {
+        return this.value;
+    }
+
+    /**
+     * Gets the leading spaces count.
+     * @return the leading spaces count
+     */
+    public int getLeading()
+    {
+        return this.leading;
+    }
+
+    /**
+     * Gets the trailing spaces count.
+     * @return the trailing spaces count
+     */
+    public int getTrailing()
+    {
+        return this.trailing;
+    }
+
+    /**
+     * Sets the leading and trailing spaces to zero.
+     */
+    public void resetLeadingAndTrailing()
+    {
+        this.leading = this.trailing = 0;
+    }
+
+    /**
      * Calculates leading and trailing spaces. Also sets empty if needed.
      */
     public void init()
