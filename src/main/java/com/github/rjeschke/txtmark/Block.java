@@ -95,11 +95,12 @@ class Block
         else
         {
             int end = line.value.length() - line.trailing - 1;
-            while (line.value.charAt(end) == '#')
+            String lineValue = line.value;
+            while (lineValue.charAt(end) == '#')
             {
                 end--;
             }
-            while (line.value.charAt(end) == ' ')
+            while (lineValue.charAt(end) == ' ')
             {
                 end--;
             }
@@ -149,18 +150,15 @@ class Block
         Line line = this.lines;
         while (line != null)
         {
-            if (!line.isEmpty)
+            if (!line.isEmpty && line.value.charAt(line.leading) == '>')
             {
-                if (line.value.charAt(line.leading) == '>')
+                int rem = line.leading + 1;
+                if (line.leading + 1 < line.value.length() && line.value.charAt(line.leading + 1) == ' ')
                 {
-                    int rem = line.leading + 1;
-                    if (line.leading + 1 < line.value.length() && line.value.charAt(line.leading + 1) == ' ')
-                    {
-                        rem++;
-                    }
-                    line.value = line.value.substring(rem);
-                    line.initLeading();
+                    rem++;
                 }
+                line.value = line.value.substring(rem);
+                line.initLeading();
             }
             line = line.next;
         }
