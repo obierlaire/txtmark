@@ -508,6 +508,17 @@ class Line
     }
 
     /**
+     * Gets the character at the specified position in the value string.
+     * 
+     * @param index The index position
+     * @return The character at the specified position
+     */
+    public char getCharAt(int index)
+    {
+        return this.value.charAt(index);
+    }
+
+    /**
      * Checks for a valid HTML block. Sets <code>xmlEndLine</code>.
      *
      * @return <code>true</code> if it is a valid block.
