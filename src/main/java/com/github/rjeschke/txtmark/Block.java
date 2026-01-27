@@ -94,7 +94,7 @@ class Block
         }
         else
         {
-            int end = line.value.length() - line.trailing - 1;
+            int end = line.getValueLength() - line.getTrailing() - 1;
             while (line.value.charAt(end) == '#')
             {
                 end--;
@@ -104,7 +104,7 @@ class Block
                 end--;
             }
             line.value = line.value.substring(start, end + 1);
-            line.leading = line.trailing = 0;
+            line.resetLeadingAndTrailing();
         }
         this.hlDepth = Math.min(level, 6);
     }

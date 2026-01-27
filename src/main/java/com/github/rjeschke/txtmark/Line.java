@@ -206,6 +206,45 @@ class Line
     }
 
     /**
+     * Gets the length of the value string.
+     *
+     * @return The length of the value string
+     */
+    public int getValueLength()
+    {
+        return this.value != null ? this.value.length() : 0;
+    }
+
+    /**
+     * Gets the leading spaces count.
+     *
+     * @return The leading spaces count
+     */
+    public int getLeading()
+    {
+        return this.leading;
+    }
+
+    /**
+     * Gets the trailing spaces count.
+     *
+     * @return The trailing spaces count
+     */
+    public int getTrailing()
+    {
+        return this.trailing;
+    }
+
+    /**
+     * Sets both leading and trailing spaces to zero.
+     */
+    public void resetLeadingAndTrailing()
+    {
+        this.leading = 0;
+        this.trailing = 0;
+    }
+
+    /**
      * Counts the amount of 'ch' in this line.
      *
      * @param ch
