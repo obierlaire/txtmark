@@ -33,7 +33,7 @@ class Block
     /** Depth of headline BlockType. */
     public int       hlDepth = 0;
     /** ID for headlines and list items */
-    public String    id      = null;
+    public String    identifier      = null;
     /** Block meta information */
     public String    meta    = "";
 
@@ -56,11 +56,7 @@ class Block
      */
     public void removeSurroundingEmptyLines()
     {
-        if (this.lines != null)
-        {
-            this.removeTrailingEmptyLines();
-            this.removeLeadingEmptyLines();
-        }
+        BlockLineUtils.removeSurroundingEmptyLines(this);
     }
 
     /**
@@ -118,27 +114,7 @@ class Block
      */
     public void removeListIndent(final Configuration configuration)
     {
-        Line line = this.lines;
-        while (line != null)
-        {
-            if (!line.isEmpty)
-            {
-                switch (line.getLineType(configuration))
-                {
-                case ULIST:
-                    line.value = line.value.substring(line.leading + 2);
-                    break;
-                case OLIST:
-                    line.value = line.value.substring(line.value.indexOf('.') + 2);
-                    break;
-                default:
-                    line.value = line.value.substring(Math.min(line.leading, 4));
-                    break;
-                }
-                line.initLeading();
-            }
-            line = line.next;
-        }
+        BlockLineUtils.removeListIndent(this, configuration);
     }
 
     /**
@@ -146,24 +122,7 @@ class Block
      */
     public void removeBlockQuotePrefix()
     {
-        Line line = this.lines;
-        while (line != null)
-        {
-            if (!line.isEmpty)
-            {
-                if (line.value.charAt(line.leading) == '>')
-                {
-                    int rem = line.leading + 1;
-                    if (line.leading + 1 < line.value.length() && line.value.charAt(line.leading + 1) == ' ')
-                    {
-                        rem++;
-                    }
-                    line.value = line.value.substring(rem);
-                    line.initLeading();
-                }
-            }
-            line = line.next;
-        }
+        BlockLineUtils.removeBlockQuotePrefix(this);
     }
 
     /**
@@ -173,15 +132,7 @@ class Block
      */
     public boolean removeLeadingEmptyLines()
     {
-        boolean wasEmpty = false;
-        Line line = this.lines;
-        while (line != null && line.isEmpty)
-        {
-            this.removeLine(line);
-            line = this.lines;
-            wasEmpty = true;
-        }
-        return wasEmpty;
+        return BlockLineUtils.removeLeadingEmptyLines(this);
     }
 
     /**
@@ -189,12 +140,7 @@ class Block
      */
     public void removeTrailingEmptyLines()
     {
-        Line line = this.lineTail;
-        while (line != null && line.isEmpty)
-        {
-            this.removeLine(line);
-            line = this.lineTail;
-        }
+        BlockLineUtils.removeTrailingEmptyLines(this);
     }
 
     /**

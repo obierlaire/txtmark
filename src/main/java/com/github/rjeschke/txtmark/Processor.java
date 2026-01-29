@@ -800,7 +800,7 @@ public class Processor
             root.removeListIndent(this.config);
             if (this.useExtensions && root.lines != null && root.lines.getLineType(this.config) != LineType.CODE)
             {
-                root.id = root.lines.stripID();
+                root.identifier = root.lines.stripID();
             }
         }
 
@@ -948,7 +948,7 @@ public class Processor
                 }
                 if (this.useExtensions)
                 {
-                    block.id = block.lines.stripID();
+                    block.identifier = block.lines.stripID();
                 }
                 block.transfromHeadline();
                 root.removeLeadingEmptyLines();
