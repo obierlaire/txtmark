@@ -20,6 +20,7 @@ package com.github.rjeschke.txtmark;
  *
  * @author René Jeschke <rene_jeschke@yahoo.de>
  */
+@SuppressWarnings("PMD.TooManyMethods")
 class Block
 {
     /** This block's type. */
@@ -33,7 +34,7 @@ class Block
     /** Depth of headline BlockType. */
     public int       hlDepth = 0;
     /** ID for headlines and list items */
-    public String    id      = null;
+    public String    blockId = null;
     /** Block meta information */
     public String    meta    = "";
 
